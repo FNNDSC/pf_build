@@ -1,23 +1,94 @@
-= pf_build Architecture Overview
+= pf_build: architecture
+:doctype: article
 
-pf_build is designed as a modular, scalable, and maintainable application for AI model management.
+`pf_build` is two programs on one machine: a small web service that can run `git`, `python` and `uv`, and a page in the browser that cannot. The service exists only because of that difference. Everything that knows how to make a plugin lives in the template's `bootstrap.py`; the service sequences the commands around it and reports what happened.
 
-== Components
-- **FastAPI**: Framework for building RESTful APIs.
-- **MongoDB**: Database for storing user, task, and AI model data.
-- **Docker**: Used for containerized deployment.
+== The service
 
-== Layers
-- **API Layer**: Exposes RESTful endpoints.
-- **Service Layer**: Contains business logic.
-- **Database Layer**: Interfaces with MongoDB using pfmongo.
+A Python package, `pf_build/`, laid out by domain:
 
-== Scalability
-- Stateless services allow horizontal scaling.
-- Database design supports sharding and replication.
+[cols="1,4"]
+|===
+|`models/`   |The shapes that cross the wire (`Spec`, `Plan`, `Build`, `Step`, `Station`) and the ones that stay inside.
+|`host/`     |Running a command as an argument list, never through a shell, and redacting a known token from everything reported.
+|`github/`   |Finding the developer's credential, the three GitHub calls that are needed, and handing `git` a token for one command.
+|`template/` |The cached clone of the template and the reading of bootstrap's dry run.
+|`build/`    |The plan, the steps of each target as data, the runner that walks them, and the in-memory record of builds.
+|`api/`      |The routes and the guard in front of them.
+|`cli/`      |The `pf_build` command, which serves on `127.0.0.1:8000`.
+|===
 
-== Deployment
-- Local development uses Docker Compose.
-- Production deployments use Kubernetes or similar platforms.
+Settings come from the environment: `PF_BUILD_WORK_DIR` (default `~/pf_build`), `PF_BUILD_HOST` (loopback names only), `PF_BUILD_PORT`, `PF_BUILD_TEMPLATE_OWNER`, `PF_BUILD_TEMPLATE_REPO`, `PF_BUILD_TEMPLATE_URL`, `PF_BUILD_UI_DIR`.
 
-For a detailed architecture diagram, see future revisions of this document.
+=== Whose hands
+
+The service has no identity. It looks for `GH_TOKEN` or `GITHUB_TOKEN`, and failing that asks the GitHub CLI for the token it already holds. With neither, it offers only the local target. The token is passed to `git` in the child's environment and read by an inline credential helper, so it never appears in a URL, an argument list, a log line or a response.
+
+=== The guard
+
+There is no login, so the service must not be reachable by anything but the developer's own browser on the developer's own page. It binds to loopback, refuses any request whose `Host` is not a loopback name with its own port, refuses any `Origin` that is not a loopback page, and sends no CORS headers. A page on another site therefore cannot ask it to build.
+
+== The contract with the template
+
+Last checked against `FNNDSC/python-chrisapp-template` at commit `34f84d6`.
+
+* `python3 bootstrap.py --name … --package … --title … --description … --organization … --email … [--dry-run]`, Python 3.11 or later, standard library only.
+* Exit 0 on success or a dry run; exit 2 with lines starting `bootstrap:` when it refuses the names.
+* A dry run prints the resolved plugin, command and title, then one line per file it would `remove`, `rewrite`, `move` or `write`.
+* It makes no commit and removes itself. The caller then runs `uv sync --locked --extra dev`, `ruff check --fix .` and `ruff format .`, and commits.
+* The template's `uv.lock` needs a recent uv. The service asks the uv on the machine to read the lockfile (`uv tree --frozen --offline`) while planning, so an old uv is refused before anything is created.
+
+When the template changes any of this, `pf_build` breaks until it is updated. That is the cost of being a second caller of somebody else's script, and one reason the supported tool is to be built beside the template's owners.
+
+== A build
+
+A plan comes first and costs nothing: the service refreshes its cached clone of the template, runs the bootstrap dry run with the names given, checks that the destination is free, and returns what it would do. An invalid spec is an answer, not an error: the plan says what is wrong.
+
+A build is the plan carried out, one step at a time, on a thread, with every command and its output kept on the step that ran it:
+
+[cols="1,1,4"]
+|===
+|Step |Targets |What it does
+
+|`check`     |both   |The plan again, at the moment of acting.
+|`create`    |github |Generates the repository from the template, under the chosen owner.
+|`clone`     |both   |Clones the new repository; or, locally, copies the template and starts a fresh history.
+|`bootstrap` |both   |Runs `bootstrap.py`.
+|`lint`      |both   |Syncs the project's environment and applies its lint fixes.
+|`commit`    |both   |One commit, authored by the machine's git identity.
+|`push`      |github |Pushes it to `main`.
+|===
+
+A failed step ends the build. Nothing is rolled back; the build's `stands` list says in sentences what now exists. Builds live in memory and are forgotten when the service stops; what they made is on disk and on GitHub.
+
+== The API
+
+All under `/api/v1`, JSON in lowerCamelCase. FastAPI serves the generated reference at `/docs`.
+
+[cols="2,5"]
+|===
+|`GET /station`     |What this machine can do: tools found, credential kind, identity and owners, targets offered, notes on what is missing.
+|`POST /plans`      |A `Spec` in, a `Plan` out: `valid`, `problems`, resolved names, `destination`, `actions`, `consequences`.
+|`POST /builds`     |Starts a build: 202 with the `Build`; 409 if that destination is already being built.
+|`GET /builds/{id}` |The build as it stands: `state`, `steps` with their logs, `stands`, and `result` when done.
+|`GET /builds`      |All builds since the service started, newest first.
+|===
+
+== The screen
+
+`ui/` is TypeScript on Vite with no framework: about a dozen modules that build DOM nodes from state. `models.ts` checks everything that arrives against a schema. `client.ts` talks to the service; `simulated.ts` is the same interface with nothing behind it, driven by a clock, which is how the screen is developed and tested. `screen.ts` holds the rules as pure functions; `view/` draws; `app.ts` joins them.
+
+The screen follows the AEGIS rules that govern ARGUS. It shows what stands, offers the act with its consequence, takes one commit, and renders the outcome where the offer was. A control is drawn only when it can be used, and otherwise the row says what is still needed. An act that creates something on GitHub asks first, in place, naming what it will create. A wait shows its progress, and coming back to the address of a build shows that build.
+
+The look is a skin: `skin/base.css` lays the frame out by role and names no theme, and `skin/pharos.css` and `skin/lcars.css` each draw it. The LCARS skin and its font are loaded only in development and staging builds.
+
+== Checks
+
+----
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/python style_check.py pf_build tests
+.venv/bin/pytest --doctest-modules pf_build && .venv/bin/pytest
+cd ui && npm run check
+----
+
+The Python tests use a fake command runner and a fake GitHub, so they make nothing. The step that creates a repository on GitHub and the push that follows have been exercised only against those fakes and a local bare repository.

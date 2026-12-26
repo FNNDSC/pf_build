@@ -1,0 +1,32 @@
+= pf_build: history
+:doctype: article
+
+== December 2024: a service for one laboratory
+
+`pf_build` began as a week of work in December 2024: a FastAPI service and a React page that drove the `bootstrap.sh` of `python-chrisapp-template`. The service held one GitHub token, given at start-up, and created every repository under it; a caller could pass a token of their own as a query parameter. Six steps ran in order, each callable alone, each returning its state as JSON: check the name, create the repository, clone, edit the variables at the head of `bootstrap.sh`, run it, commit and push. The backend worked end to end from `curl`. The page was written against a simulator of the backend and was never connected to it, and the work stopped part way through a refactor of the page's components.
+
+Read two years later, the service had faults that its small audience had hidden. Its endpoint took no authentication. It wrote request values between single quotes in a shell script and then ran the script. It set the push remote to a URL containing the token and returned that URL in its response. It kept per-request state in a module global. It also carried scaffolding from an earlier template that it never used: a credential vault, a user list, a database client.
+
+== December 2026: the template moves, and the question is asked again
+
+In December 2026 the template was renovated. `bootstrap.sh` was replaced by `bootstrap.py`: non-interactive, driven by flags, validating its own inputs, making no commit, and generating a plugin as a proper package with `pyproject.toml` only. The old `pf_build` could not run against it, since the file it edited no longer existed.
+
+That forced the question of what `pf_build` should be. Three things had changed since 2024. The shared identity was the wrong model: a developer wants the repository under their own account. The reason for a bespoke service had gone: it existed because a browser cannot run `git` or `python`, and in 2024 nothing else stood behind the browser, whereas mise now has a session daemon that does exactly that for every command. And the scope had grown from "make a repository" to "the front door for someone starting an app", which wants a command line and a place in a developer's environment as much as a page.
+
+The decision was that the successor, `keel`, is built in mise as a standalone engine with thin consumers: a command line, a builtin in the developer's berth, a takeover in ARGUS. It is tracked in HARBOR-Medical-AI/ChRIS-mise issue 1699.
+
+== Why this repository was rebuilt and not archived
+
+The first intention was to archive `pf_build` with a pointer to `keel`. It was kept for two reasons. A small service in front of `bootstrap.py` is a useful thing to be able to read, and to run, while `keel` does not yet exist. And the screen is a clean place to work on PHAROS, the house visual language that is to replace the imported LCARS look in ARGUS: one form and one strip of steps, with no existing frame underneath to inherit from.
+
+The rebuild kept the idea and none of the code. The backend was rewritten against `bootstrap.py`, to run on the developer's machine under the developer's own credential, with commands as argument lists, the token passed to `git` through the environment and never through a URL, and a guard that refuses requests from any page not served by the machine itself. A second target was added that makes the plugin on disk and touches GitHub not at all. The plan is computed by a dry run before anything is created, where the original discovered bad names only after the repository existed. The page was rewritten without a framework, in the manner of ARGUS, under the AEGIS rules for an act that changes the world: what stands, what this will do, did it happen. It wears PHAROS, with the imported look available beside it in development and staging builds only.
+
+== What the PHAROS work here tried
+
+PHAROS in ARGUS began as a theme drawn on a frame laid out for another look's swept corners. Here it was drawn from its own geometry, twice.
+
+The first drawing was the lighthouse itself. The gutter was a tower that tapered toward its head and was laid in courses of stone; the head was a lamp room holding a Fresnel lens; the band was the lamp's beam, cut into flat steps and ending in a point. It was competent and it was wrong. Set beside the imported look, which is clean because it depicts nothing, a frame that pictures its own metaphor reads as trying too hard: every part of it was an illustration of a lighthouse. Two bolder versions of the same idea, a larger lens with a widening beam and a tower in broad painted bands, were worse in the same way.
+
+The second drawing took the light as a chart notates it. A chart does not picture a lighthouse; it rules lines, tints depth and marks a scale, and so borrows an instrument's language and not an object's. That is the PHAROS here now. The gutter is flat blocks of graded blue, joined in black, which give it the weight the imported look has without a curve or a stone. Under the head is a scale with one division for each step of the build, lit as far as the build has come: the one mark in the frame, and it measures something. A scale down the margin was tried and dropped because it measured nothing. Sector arcs, registration marks at the corners of the panels, a hatched gutter and a title set large up the gutter were tried beside it and not kept.
+
+One colour that is not the sea's, an amber, is reserved for the act that changes the world and the question asked before it. Whether any of this belongs in ARGUS is for the operator to judge; it is recorded here as what was tried, and why the first answer was put aside.

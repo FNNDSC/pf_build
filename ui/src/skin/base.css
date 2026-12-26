@@ -1,0 +1,715 @@
+/* The frame's layout and the roles its parts play. Nothing here names a skin:
+ * a skin sets the tokens below and draws its own shapes on the same elements,
+ * so no element's box moves when the skin changes. Colour is role, never
+ * decoration; only what can be pressed is a filled shape. */
+
+:root {
+  --tower-width: 168px;
+  --tower-gap: 14px;
+  --seat-bar: 14px;
+  --stage-inset: 10px;
+  --head-height: 118px;
+  --band-height: 26px;
+  --joint: 4px;
+  --deck-gap: 12px;
+  --seat-height: 68px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--course-b) var(--ground);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--face-data);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* The frame's own words: its face, its case, its tracking. The session's
+ * words (a name typed, a path, a log line) never wear this class, because
+ * changing a letter's case changes what they say. */
+.chrome {
+  font-family: var(--face-label);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
+}
+
+button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lit);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- the frame */
+
+.frame {
+  display: grid;
+  grid-template-columns: var(--tower-width) minmax(0, 1fr);
+  column-gap: var(--tower-gap);
+  height: 100vh;
+  padding: 12px 18px 12px 10px;
+}
+
+.tower {
+  display: flex;
+  flex-direction: column;
+  gap: var(--joint);
+  min-height: 0;
+}
+
+.tower-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  height: var(--head-height);
+  padding: 10px 12px;
+  background: var(--structure);
+  color: var(--on-stone);
+}
+
+.tower-mark {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.tower-seats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--joint);
+  margin-top: var(--deck-gap);
+}
+
+.seat {
+  --seat-colour: var(--course-b);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: var(--seat-height);
+  padding: 8px 12px;
+  background: var(--seat-colour);
+  color: var(--on-stone);
+  font-size: var(--label-size);
+  font-weight: 600;
+}
+
+.seat:nth-child(3n + 2) {
+  --seat-colour: var(--action);
+}
+
+.seat:nth-child(3n) {
+  --seat-colour: var(--course-a);
+}
+
+/* The seat you are on is the hollow one, joined by a bar to what it shows. */
+.seat[aria-current='page'] {
+  background: var(--ground);
+  color: var(--seat-colour);
+  box-shadow: inset 0 0 0 3px var(--seat-colour);
+}
+
+.seat[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: calc(50% - 3px);
+  width: var(--seat-bar);
+  height: 6px;
+  background: var(--seat-colour);
+}
+
+.tower-fill {
+  flex: 1;
+  min-height: 40px;
+  background: var(--course-a);
+}
+
+.tower-foot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: 54px;
+  padding: 8px 12px;
+  background: var(--deep);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* -------------------------------------------------------------- the head */
+
+.head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--head-height);
+}
+
+.head-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 2px 0 0 var(--stage-inset);
+}
+
+.head-title {
+  margin: 0;
+  color: var(--lit);
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.head-readouts {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  padding-top: 8px;
+}
+
+.head-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.band {
+  position: relative;
+  display: flex;
+  gap: var(--joint);
+  height: var(--band-height);
+}
+
+.band-segment {
+  flex: 1;
+  background: var(--structure);
+}
+
+.band-end {
+  flex: none;
+  width: 44px;
+  background: var(--course-a);
+}
+
+/* ------------------------------------------------------------- the stage */
+
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--deck-gap) 0 0 var(--stage-inset);
+}
+
+.strip {
+  flex: none;
+  display: flex;
+  gap: var(--joint);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip-item {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+}
+
+.strip-step {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 12px;
+  background: var(--ground);
+  color: var(--ink-dim);
+  box-shadow: inset 0 0 0 2px var(--deep);
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.strip-count {
+  font-family: var(--face-data);
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.strip-title {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.strip-step[data-state='running'] {
+  background: var(--lit);
+  color: var(--on-stone);
+  box-shadow: none;
+}
+
+.strip-step[data-state='done'] {
+  background: var(--good);
+  color: var(--on-stone);
+  box-shadow: none;
+}
+
+.strip-step[data-state='failed'] {
+  background: var(--bad);
+  color: var(--on-stone);
+  box-shadow: none;
+}
+
+.strip-step[aria-current='step']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 3px);
+  height: 4px;
+  background: var(--lit);
+}
+
+/* One row of actions, outside the body's scroll, so an action is in view
+ * wherever the body is scrolled. */
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 62px;
+  padding: 12px 0;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 8px 20px 0;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+.view-spec {
+  display: grid;
+  grid-template-columns: minmax(340px, 5fr) minmax(320px, 6fr);
+  gap: 34px;
+  align-items: start;
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel-title {
+  margin: 0 0 16px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--deep);
+  color: var(--structure);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.panel-title[data-tone='bad'] {
+  color: var(--bad);
+}
+
+.panel-subtitle {
+  margin: 20px 0 6px;
+  color: var(--action);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.spec-offer[data-stale='true'] {
+  opacity: 0.55;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.field-label {
+  color: var(--action);
+  font-size: 1.02rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.field-control {
+  width: 100%;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--course-b);
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--lit);
+  font: inherit;
+  outline: none;
+}
+
+.field-control::placeholder {
+  color: var(--ink-dim);
+  opacity: 0.75;
+}
+
+.field-control:focus {
+  border-bottom-color: var(--lit);
+}
+
+/* A hint is one line, always shown, in full ink. The pill beside it opens
+ * the fuller explanation in a pane on the other panel, so the form stays one
+ * screen long and the long text is there for whoever wants it. */
+.field-hint {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.field-help {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.panel-lead {
+  margin: 0 0 18px;
+}
+
+.pill[data-role='more'] {
+  flex: none;
+  min-height: 24px;
+  padding: 2px 10px;
+  font-size: 0.82rem;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.about {
+  margin-bottom: 20px;
+  padding: 12px 18px 16px;
+  box-shadow: inset 0 0 0 2px var(--action);
+}
+
+.about-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.about-title {
+  margin: 0;
+  color: var(--action);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.about-text {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--lit);
+  line-height: 1.6;
+}
+
+.field-choice {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 36px;
+  padding: 6px 18px;
+  background: var(--action);
+  color: var(--on-stone);
+  font-size: 1.02rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill:hover {
+  filter: brightness(1.12);
+}
+
+.pill[data-role='act'] {
+  min-height: 42px;
+  padding: 8px 34px;
+  background: var(--act);
+  font-size: 1.2rem;
+}
+
+.pill[aria-pressed='false'] {
+  background: var(--course-b);
+}
+
+.pill[aria-pressed='true'] {
+  background: var(--ground);
+  color: var(--lit);
+  box-shadow: inset 0 0 0 2px var(--lit);
+}
+
+.readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.readout-label {
+  color: var(--ink-dim);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.readout-value {
+  color: var(--lit);
+  overflow-wrap: anywhere;
+}
+
+.readout[data-tone='good'] .readout-value {
+  color: var(--good);
+}
+
+.readout[data-tone='busy'] .readout-value {
+  color: var(--busy);
+}
+
+.readout[data-tone='bad'] .readout-value {
+  color: var(--bad);
+}
+
+.readouts {
+  display: grid;
+  gap: 4px;
+}
+
+.readouts .readout-label {
+  flex: none;
+  width: 104px;
+  margin-right: 8px;
+  text-align: right;
+}
+
+.sentences {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.sentences li {
+  margin: 2px 0;
+}
+
+.sentences[data-tone='bad'] {
+  color: var(--bad);
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+}
+
+.changes li {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 10px;
+  padding: 1px 0;
+}
+
+.changes-verb {
+  color: var(--action);
+  font-size: 0.9rem;
+}
+
+.changes-detail {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+.note[data-tone='bad'] {
+  color: var(--bad);
+}
+
+.actions .note {
+  font-family: var(--face-label);
+  font-size: 1.02rem;
+  letter-spacing: var(--label-track);
+}
+
+/* The question stands over what it asks about, with the consequence in it. */
+.question {
+  margin-bottom: 20px;
+  padding: 14px 18px 16px;
+  box-shadow: inset 0 0 0 2px var(--attention);
+}
+
+.question-title {
+  margin: 0 0 8px;
+  color: var(--attention);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.question-note {
+  margin: 10px 0 0;
+  color: var(--ink-dim);
+  font-size: 0.86rem;
+}
+
+.question-answers {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* A wait shows that it is alive: a block that travels, declared here and
+ * nowhere stamped by script. */
+.running-bar {
+  position: relative;
+  height: 6px;
+  margin: 12px 0;
+  overflow: hidden;
+  background: var(--deep);
+}
+
+.running-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 22%;
+  background: var(--busy);
+  animation: running-bar-travel 1.6s linear infinite;
+}
+
+@keyframes running-bar-travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(460%);
+  }
+}
+
+.log {
+  max-height: 44vh;
+  margin-top: 14px;
+  padding: 10px 14px;
+  overflow: auto;
+  border-left: 3px solid var(--course-b);
+  font-size: 0.86rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-line[data-kind='command'] {
+  color: var(--lit);
+}
+
+.log-line[data-kind='command']::before {
+  content: '$ ';
+  color: var(--action);
+}
+
+/* A tool's second stream is where most tools report progress, so it is not
+ * drawn as an error: a step that failed says so in its state and its words. */
+.log-line[data-kind='err'] {
+  color: var(--ink);
+}
+
+.log-line[data-kind='out'] {
+  color: var(--ink);
+}
+
+.log-line[data-kind='note'] {
+  color: var(--ink-dim);
+}
+
+.receipt-link {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--lit);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.next-lines {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--course-b);
+  color: var(--lit);
+  font-family: var(--face-data);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 900px) {
+  .view-spec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .strip-title {
+    display: none;
+  }
+}

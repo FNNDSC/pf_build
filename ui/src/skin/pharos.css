@@ -1,0 +1,164 @@
+/* PHAROS, the house visual language: the light as a chart notates it, not
+ * as it stands. A chart does not picture a lighthouse; it rules lines, tints
+ * depth and marks a scale. So the frame is notation and nothing in it is a
+ * picture: a gutter of flat tints, graded as a chart grades water, and under
+ * the head a scale that measures the one thing this screen does. No curve,
+ * no gradient that reads as one, no shadow, no bevel. The frame speaks in
+ * lower case, because it is an instrument and not a starship.
+ *
+ * An earlier PHAROS here drew the tower itself: a taper, courses of stone, a
+ * lens, a beam. It depicted its metaphor, and read as trying too hard beside
+ * a look that depicts nothing. docs/history.adoc has the account. */
+
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root[data-theme='pharos'] {
+  --ground: #000;
+  --ink: #b9e6f7;
+  --ink-dim: #6f9fb8;
+  --lit: #dff5fd;
+  --structure: #1ebef0;
+  --action: #7edcf7;
+  --course-a: #30619d;
+  --course-b: #1d7bb9;
+  --deep: #0f3566;
+  --on-stone: #000;
+  /* The one hue that is not the sea's. It marks the act that changes the
+   * world, and the question asked before it; nothing else wears it. */
+  --attention: #ffb52e;
+  --act: #ffb52e;
+  --good: #7fd9f7;
+  --busy: #dff5fd;
+  --bad: #ff6b5e;
+  --face-label: 'Chakra Petch', 'Arial Narrow', sans-serif;
+  --face-data: 'JetBrains Mono', ui-monospace, monospace;
+  --label-case: lowercase;
+  --label-track: 0.03em;
+  --label-size: 1.12rem;
+  --joint: 3px;
+  --tower-width: 132px;
+  --seat-height: 44px;
+  --band-height: 16px;
+  /* A ruled line: the scale's minor divisions and the stage's rules. */
+  --rule: #1d5f95;
+  /* The gutter's tints, shallow to deep. */
+  --tint-1: #30619d;
+  --tint-2: #17497f;
+  --tint-3: #0f3566;
+  --tint-4: #0a2548;
+}
+
+/* GUTTER. Flat blocks of graded blue, joined in black. The head is the
+ * lightest; the tints deepen to the foot. They are mass and nothing more:
+ * equal blocks, no shape that means anything. */
+[data-theme='pharos'] .tower-head {
+  background: var(--course-b);
+}
+
+[data-theme='pharos'] .tower-fill {
+  margin-top: var(--deck-gap);
+  background: linear-gradient(
+    to bottom,
+    var(--tint-1) 0 calc(100% / 3 - var(--joint)),
+    var(--ground) calc(100% / 3 - var(--joint)) calc(100% / 3),
+    var(--tint-2) calc(100% / 3) calc(200% / 3 - var(--joint)),
+    var(--ground) calc(200% / 3 - var(--joint)) calc(200% / 3),
+    var(--tint-3) calc(200% / 3) 100%
+  );
+}
+
+[data-theme='pharos'] .tower-foot {
+  background: var(--tint-4);
+}
+
+/* SEATS. One you can press is the brightest thing in the gutter, so it is
+ * never taken for a tint. The one you are on is hollow, as the frame's rule
+ * has it, and its bar joins it to what it shows. */
+[data-theme='pharos'] .seat:nth-child(n) {
+  --seat-colour: var(--action);
+  align-items: center;
+  font-weight: 500;
+}
+
+[data-theme='pharos'] .seat[aria-current='page'] {
+  box-shadow: inset 0 0 0 2px var(--seat-colour);
+}
+
+/* SCALE. The line under the head is a ruler with one division for each step
+ * of the build, each in five parts, and it is lit as far as the build has
+ * come. It starts where the strip of steps starts, so a division stands over
+ * its step. The script sets --steps and --reached; drawing them is done
+ * here. A scale that measured nothing would be decoration. */
+[data-theme='pharos'] .band {
+  --division: calc(100% / var(--steps, 1));
+  gap: 0;
+  align-items: flex-end;
+  margin-left: var(--stage-inset);
+  border-right: 2px solid var(--action);
+  background:
+    repeating-linear-gradient(to right, var(--action) 0 2px, transparent 2px var(--division)) left bottom / 100% 100% no-repeat,
+    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(var(--division) / 5)) left bottom / 100% 7px
+      no-repeat;
+}
+
+[data-theme='pharos'] .band::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  width: calc(100% * var(--reached, 0) / var(--steps, 1));
+  height: 5px;
+  background: var(--lit);
+  transition: width 0.4s linear;
+}
+
+[data-theme='pharos'] .band-segment {
+  height: 2px;
+  background: var(--rule);
+}
+
+[data-theme='pharos'] .band-end {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='pharos'] .band::before {
+    transition: none;
+  }
+}

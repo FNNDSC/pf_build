@@ -1,0 +1,63 @@
+= pf_build: the words on the screen
+:doctype: article
+
+The explanations on the screen are for someone who has never made a plugin. They are the part of the screen most likely to be wrong and the part least protected by the usual checks: a type checker has no opinion on whether a sentence can be understood. These rules, and the test at the end, are that protection. They apply to every sentence the screen says to a person.
+
+== Who the words are for
+
+One reader, named at the top of `ui/src/copy.ts` and repeated here so that it is read before anything is written:
+
+____
+A researcher who has an analysis they can run from a terminal, usually in Python, and has been told it could run in ChRIS. They have a GitHub account and have used git a little. They have never made a ChRIS plugin. They do not know what the template is, what a container image or a Python package is, or what any of these fields turn into. They are a little wary of pressing a button that makes something public.
+____
+
+The writer of the screen is not this reader. The writer knows what every field becomes, and the commonest fault is to describe that: "the Python package and the command" is true, and useless to a person who needs to know what to type.
+
+== Two depths: a hint and a pane
+
+A newcomer needs the long explanation once, and a form that lays every long explanation under every field is a wall nobody reads. So each field carries its words at two depths.
+
+*The hint* is always shown under the control. It is one line, about twenty words at most, and says what to do here with an example where one helps. It is still a whole sentence in plain words: short is not the same as clipped.
+
+*The pane* holds the full explanation. A pill beside the hint, `more…`, opens it on the panel beside the form; the pill stays pressed while its pane is open, and pressing it again, or `close`, puts the pane away. One pane is open at a time. This is the frame's own way of going deeper: a pill is pressed and a pane answers, with nothing covering the form.
+
+The first version of these rules put the full explanation under every field. It was clear and far too long. The balance is the hint for everyone and the pane for whoever wants it.
+
+== The shape of an explanation
+
+Every full explanation, the text in the pane, answers three questions, in this order:
+
+. *What do I put here?* In plain words, with an example introduced by "for example".
+. *Where will it show up?* What the person will later see it as, not what file it is written to.
+. *Can I change it later?* And if it is hard to change, say so here, because this is the moment it matters.
+
+And it is written as prose:
+
+* Whole sentences, each one readable aloud. No fragments, no notes to self. "The name, if left empty." is not a sentence.
+* It does not restate its label. "Email: where the authors can be reached" has told the reader nothing.
+* It uses no word the reader has not been given. If a term is needed, the sentence that first uses it says what it is: "the packaged program that ChRIS runs", not "the image".
+* It is as long as it needs to be, because it is in the pane and costs the form nothing. Shortening it until it is tidy is how it stops explaining. The hint is where brevity belongs.
+* An act that cannot be undone from the screen says so, and says who can undo it and where.
+
+== Where the words live
+
+All of it is in `ui/src/copy.ts`, and nowhere else. A view takes its sentences from there and writes none of its own. The reason is review: scattered through the code that draws them, the words are never read together; in one file they are a page of prose, and are read and judged as one.
+
+`npm run copy` prints that page as plain text, in the order a person meets it.
+
+== The two checks
+
+*The mechanical check* is `ui/src/copy.test.ts`, run by `npm run check`. It holds a hint to whole sentences, a word limit and no jargon. Of a full explanation it refuses the shapes that have failed before: one that is not whole sentences, that is too short to answer the three questions, that has no example, that is silent on whether the answer can change, that uses a word from the list of jargon, or that opens with its own label. It cannot tell whether a sentence is clear. It has already caught two explanations that forgot to say whether the answer could be changed.
+
+The first time these rules were applied, the mechanical check passed a page that the cold reader then took apart: most explanations were labels with no verb, two terms were never explained, and the page never said where the folder would be, which fields were required, or whose GitHub account would be used. A second reader found three more places where a newcomer would have stopped. Expect that, and do not take a green check for a clear page.
+
+*The cold reader* is for clarity, and it is the check that matters. A change to the words is not finished until a reader who knows nothing of the project has been through them:
+
+. Print the page: `npm run --silent copy > deck.txt`.
+. Give that file, and nothing else, to a reader with no knowledge of ChRIS or of this repository. A person is best. A fresh AI agent with no access to the repository will do, told to become the reader described at the top of the page and to use only what is on it.
+. Ask the reader for five things: what they would type in each field and what they believe will happen; every word they did not understand; every place they hesitated or wanted to ask a question; every sentence that was hard to read; and anything they needed to know and were not told.
+. Where the reader guessed wrong, hesitated, or had to ask, the words are wrong. Change the words, not the reader, and read again with a new reader, since the old one now knows too much.
+
+The author of the words cannot be the cold reader, and neither can the session that wrote them.
+
+The deck holds only the words in `copy.ts`. A reader of the deck cannot see the rest of the page, so some of what they report missing is on the screen already; check against the screen before changing the words, and prefer a person at the real screen when one is to hand.
