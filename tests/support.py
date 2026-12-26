@@ -41,7 +41,7 @@ from pf_build.models import (
     Visibility,
 )
 
-TOKEN: str = "ghp_FAKEtoken0123456789abcdefghijklmnop"
+TOKEN: str = "not-a-real-token-0123456789abcdefghij"
 LOGIN: str = "ada"
 PORT: int = 8000
 BASE_URL: str = f"http://127.0.0.1:{PORT}"
