@@ -1,39 +1,34 @@
 {
-    "name": "ui",
-    "version": "1.0.0",
-    "description": "",
-    "directories": {
-        "lib": "lib"
-    },
-    "scripts": {
-        "dev": "vite",
-        "build": "vite build",
-        "start": "vite preview",
-        "cli": "ts-node --project tsconfig.cli.json cli/pf_call.ts",
-        "test": "echo \"Error: no test specified\" && exit 1"
-    },
-    "keywords": [],
-    "author": "",
-    "license": "ISC",
-    "dependencies": {
-        "commander": "^11.0.0",
-        "react": "^19.0.0",
-        "react-dom": "^19.0.0",
-        "typescript": "^5.7.2",
-        "vite": "^6.0.3",
-        "react-syntax-highlighter": "^15.5.0",
-        "asciidoctor": "^3.0.0",
-        "react-markdown": "^8.0.3"
-    },
-    "devDependencies": {
-        "@vitejs/plugin-react": "^4.0.0",
-        "@types/react": "^19.0.1",
-        "@types/react-dom": "^19.0.2",
-        "@typescript-eslint/eslint-plugin": "^8.18.1",
-        "@typescript-eslint/parser": "^8.18.1",
-        "eslint": "^9.17.0",
-        "prettier": "^3.4.2",
-        "ts-node": "^10.0.0",
-        "typescript": "^5.0.0"
-    }
+  "name": "pf_build-ui",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "The pf_build screen: one form, a strip of steps and a receipt, in PHAROS.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:staging": "vite build --mode staging",
+    "preview": "vite preview",
+    "copy": "node src/copyDeck.ts",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsdoc": "^63.3.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
 }

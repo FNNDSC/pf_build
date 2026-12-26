@@ -1,0 +1,127 @@
+/* The imported look, for comparison only: carried by development and staging
+ * builds and never by a production one. Swept elbow, pills, condensed caps,
+ * the warm ramp. The discipline under it is the same; only the ornament is
+ * borrowed, and it is borrowed here so PHAROS can be judged beside it. */
+
+@font-face {
+  font-family: Antonio;
+  src: url('./fonts/antonio-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Antonio;
+  src: url('./fonts/antonio-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root[data-theme='lcars'] {
+  --ground: #000;
+  --ink: #fc9;
+  --ink-dim: #c8854a;
+  --lit: #fec;
+  --structure: #fa4;
+  --action: #f91;
+  --course-a: #c50;
+  --course-b: #f70;
+  --deep: #7a3200;
+  --on-stone: #000;
+  --attention: #fec;
+  --act: #f40;
+  --good: #fc9;
+  --busy: #fec;
+  --bad: #ff5c5c;
+  --face-label: Antonio, 'Arial Narrow', sans-serif;
+  --face-data: 'JetBrains Mono', ui-monospace, monospace;
+  --label-case: uppercase;
+  --label-track: 0.04em;
+  --label-size: 1.3rem;
+  --joint: 6px;
+  --tower-gap: 0px;
+  --stage-inset: 30px;
+  --elbow: 84px;
+  --elbow-inner: 38px;
+}
+
+/* The elbow: the head block's foot sweeps into the band. Outer half is the
+ * block's own corner; inner half is a square of ground with a corner rounded
+ * away, laid in the angle. */
+[data-theme='lcars'] .tower-head {
+  border-bottom-left-radius: var(--elbow);
+}
+
+[data-theme='lcars'] .band {
+  gap: var(--joint);
+}
+
+[data-theme='lcars'] .band::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: var(--elbow-inner);
+  height: var(--elbow-inner);
+  background: radial-gradient(
+    circle at 100% 0,
+    var(--ground) calc(var(--elbow-inner) - 0.5px),
+    var(--structure) var(--elbow-inner)
+  );
+}
+
+[data-theme='lcars'] .band-segment:nth-child(1) {
+  flex: 6;
+}
+[data-theme='lcars'] .band-segment:nth-child(2) {
+  flex: 1;
+  background: var(--course-b);
+}
+[data-theme='lcars'] .band-segment:nth-child(3) {
+  flex: 3;
+  background: var(--action);
+}
+[data-theme='lcars'] .band-segment:nth-child(4) {
+  flex: 1;
+  background: var(--course-a);
+}
+[data-theme='lcars'] .band-segment:nth-child(5) {
+  flex: 2;
+  background: var(--lit);
+}
+
+[data-theme='lcars'] .band-end {
+  background: var(--action);
+  border-radius: 0 999px 999px 0;
+}
+
+[data-theme='lcars'] .tower-seats .seat:first-child {
+  border-top-left-radius: 54px;
+}
+
+[data-theme='lcars'] .tower-foot {
+  border-bottom-left-radius: 40px;
+  color: var(--on-stone);
+  background: var(--course-a);
+}
+
+[data-theme='lcars'] .seat[aria-current='page']::after {
+  left: calc(100% + 4px);
+}
+
+[data-theme='lcars'] .pill {
+  border-radius: 999px;
+}
+
+[data-theme='lcars'] .strip-item:first-child .strip-step {
+  border-radius: 999px 0 0 999px;
+  padding-left: 20px;
+}
+
+[data-theme='lcars'] .strip-item:last-child .strip-step {
+  border-radius: 0 999px 999px 0;
+}
+
+[data-theme='lcars'] .head-title {
+  font-weight: 400;
+  font-size: 2.5rem;
+}
