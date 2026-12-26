@@ -1,5 +1,14 @@
 = pf_build: **P**lugin **F**ramework **Build**er
 
+[IMPORTANT]
+====
+*This repository is archived and no longer works.* It is kept for reference only.
+
+`pf_build` drove the `bootstrap.sh` of the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template], which the template no longer has: it is now instantiated with `python bootstrap.py`. Do not deploy this service. Its bootstrap endpoint takes no authentication, writes request values into a shell script that it then runs, and returns the GitHub token it pushed with inside the repository URL of its response.
+
+Its successor is `keel`, built in https://github.com/HARBOR-Medical-AI/ChRIS-mise[mise]: see https://github.com/HARBOR-Medical-AI/ChRIS-mise/issues/1699[ChRIS-mise issue 1699]. To start a plugin today, use the template directly.
+====
+
 `pf_build` is a FastAPI-based web application that greatly simplifies/accelerates the construction of ChRIS plugins. ChRIS _plugins_ are applications that run on the ChRIS platform. Importantly, ChRIS plugins are also fully independent dockerized applications that can also run directly on Linux, macOS, and Windows without needing ChRIS. This service, `pf_build`, streamlines the process of creating a basic ChRIS plugin by automating the use of the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template] mechanism and providing a web-based access vector.
 
 == Need
