@@ -27,3 +27,11 @@ build/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+
+# The web UI's build output and dependencies
+ui/dist/
+ui/node_modules/

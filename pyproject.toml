@@ -1,21 +1,39 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pf_build"
-version = "0.1.0"
-description = "A FastAPI app to facilitate building python plugins for ChRIS"
+dynamic = ["version"]
+description = "A local reference service that makes a ChRIS plugin repository from python-chrisapp-template"
 authors = [
-    {name = "Rudolph Pienaar", email = "rudolph.pienaar@childrens.harvard.edu"}
+    { name = "Rudolph Pienaar", email = "rudolph.pienaar@childrens.harvard.edu" },
 ]
-license = {text = "MIT"}
-readme = {file = "README.adoc", content-type = "text/x-asciidoc"}
-dynamic = ["dependencies"]
+license = { text = "MIT" }
+readme = { file = "README.adoc", content-type = "text/plain" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "uvicorn>=0.30",
+]
 
-[tool.setuptools.dynamic]
-dependencies = {file = "requirements.txt"}
+[project.optional-dependencies]
+dev = ["httpx2>=2", "pytest>=8", "ruff>=0.17,<0.18"]
+
+[project.scripts]
+pf_build = "pf_build.cli.main:main"
 
 [project.urls]
 homepage = "https://github.com/FNNDSC/pf_build"
 repository = "https://github.com/FNNDSC/pf_build"
+
+[tool.setuptools.packages.find]
+include = ["pf_build*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pf_build.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
