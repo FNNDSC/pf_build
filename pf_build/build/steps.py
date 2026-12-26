@@ -120,7 +120,7 @@ class BuildContext:
             text: The remark, one line.
 
         Example:
-            >>> context.note_add("POST /repos/FNNDSC/python-chrisapp-template/generate")  # doctest: +SKIP
+            >>> context.note_add("POST /repos/OWNER/TEMPLATE/generate")  # doctest: +SKIP
         """
         self.sink(LogLine(kind="note", text=text))
 
@@ -232,8 +232,7 @@ def _names_check(context: BuildContext) -> str:
         raise StepError("; ".join(plan.problems))
     context.plan = plan
     return (
-        f"{plan.destination} is free; the template is at "
-        f"{plan.templateCommit[:SHORT_SHA_LENGTH]}."
+        f"{plan.destination} is free; the template is at {plan.templateCommit[:SHORT_SHA_LENGTH]}."
     )
 
 
@@ -259,7 +258,9 @@ def _templateArrival_await(context: BuildContext, github: GithubApi) -> None:
             if github.file_checkExists(spec.owner, spec.name, BOOTSTRAP_SCRIPT):
                 return
         except GithubError as error:
-            raise StepError(f"GitHub could not say whether the template has arrived: {error}") from error
+            raise StepError(
+                f"GitHub could not say whether the template has arrived: {error}"
+            ) from error
     waited: float = ARRIVAL_ATTEMPTS * ARRIVAL_PAUSE_SECONDS
     raise StepError(f"the template's files had not arrived in {context.slug} after {waited:.0f} s")
 
@@ -317,7 +318,13 @@ def _repository_clone(context: BuildContext) -> str:
     auth: GitAuth = _gitAuth_require(context)
     workDir: Path = context.workshop.settings.workDir
     workDir.mkdir(parents=True, exist_ok=True)
-    argv: list[str] = ["git", *auth.arguments, "clone", context.repo.cloneUrl, str(context.clonePath)]
+    argv: list[str] = [
+        "git",
+        *auth.arguments,
+        "clone",
+        context.repo.cloneUrl,
+        str(context.clonePath),
+    ]
     context.command_require(
         argv, cwd=workDir, extraEnv=auth.environment, label=gitArgv_describe(argv)
     )
@@ -369,8 +376,7 @@ def _plugin_bootstrap(context: BuildContext) -> str:
     argv: list[str] = bootstrapArgv_build(context.workshop.python, context.spec, isDryRun=False)
     context.command_require(argv)
     context.cloneStand = (
-        f"A clone is at {context.clonePath}, bootstrapped as {context.spec.name} "
-        "but not committed."
+        f"A clone is at {context.clonePath}, bootstrapped as {context.spec.name} but not committed."
     )
     package: str = context.plan.package if context.plan is not None else ""
     return f"The template is now {context.spec.name}, package {package}."

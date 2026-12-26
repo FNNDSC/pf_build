@@ -156,7 +156,9 @@ def plan_make(spec: Spec, workshop: Workshop, sink: LineSink | None = None) -> P
         True
     """
     if workshop.toolsMissing:
-        return _plan_refuse(spec, [f"{name} was not found on PATH" for name in workshop.toolsMissing])
+        return _plan_refuse(
+            spec, [f"{name} was not found on PATH" for name in workshop.toolsMissing]
+        )
     state: TemplateState = workshop.cache.template_refresh(sink)
     if not state.isUsable:
         return _plan_refuse(spec, [state.problem])
