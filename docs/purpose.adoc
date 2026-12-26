@@ -1,0 +1,18 @@
+= pf_build: purpose
+:doctype: article
+
+== The gap
+
+A ChRIS plugin is an ordinary command-line program in a container, with a small contract about its arguments and its input and output directories. Writing one is not difficult. Starting one is where people stop. The template that exists to make starting easy still asks its user to create a repository from it on GitHub, clone that repository, run a bootstrap with a consistent set of names, repair the lint that the renaming disturbs, and commit and push the result, in that order, before a single line of their own work is written. Each step is small; together they are an activation energy, and the people the platform most wants to reach, researchers with an analysis and no interest in packaging, are the ones least inclined to pay it.
+
+== The claim
+
+The claim behind `pf_build` is that this sequence can be one act. The person states what the plugin is called and what it does; the machine shows what it is about to make, and then makes it. Nothing in the sequence needs judgement once the names are chosen, so nothing in it needs to be done by hand.
+
+Two properties matter as much as the automation. The first is that the consequence is shown before the act: the names as the template will resolve them, the place the result will live, and every file that will be moved or rewritten are on the screen before anything is created, so that a repository made on a public host is never a surprise. The second is that the result is the person's own: it is made under their own identity, on their own machine or in their own account, and the tool holds no credential of its own.
+
+== Who it is for, and what it is now
+
+`pf_build` was written for members of one laboratory, to be run as a shared service acting under a shared identity. That model did not survive contact with the wider audience, who have their own accounts and want their own repositories, and it is not the model here. The present `pf_build` runs on the developer's machine and acts as the developer.
+
+It is also no longer the proposed answer to the gap. That answer is `keel`, an engine in the mise stack with a command line, a home in a developer's berth and a screen in ARGUS, of which a web service is at most one face. `pf_build` is kept as a reference: the smallest complete example of a service in front of the template, and the first screen to wear PHAROS outside ARGUS. Its value is that it is small enough to read in one sitting and still does the whole job.

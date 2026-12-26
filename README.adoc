@@ -1,63 +1,80 @@
-= pf_build: **P**lugin **F**ramework **Build**er
+= pf_build: a plugin factory, kept as a reference
 
-`pf_build` is a FastAPI-based web application that greatly simplifies/accelerates the construction of ChRIS plugins. ChRIS _plugins_ are applications that run on the ChRIS platform. Importantly, ChRIS plugins are also fully independent dockerized applications that can also run directly on Linux, macOS, and Windows without needing ChRIS. This service, `pf_build`, streamlines the process of creating a basic ChRIS plugin by automating the use of the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template] mechanism and providing a web-based access vector.
+Starting a new https://chrisproject.org[ChRIS] plugin means making a repository from a template, cloning it, running the template's bootstrap with the right names, fixing up the lint, committing and pushing. None of it is hard and all of it is easy to get slightly wrong, and it stands between a researcher and the first line of their own code. `pf_build` turns it into one screen: fill in a name and a sentence, see exactly what will be made, press build, and get a working plugin repository back.
 
-== Need
+image::docs/images/pharos-spec.png[The pf_build screen: a form on the left, what building it will do on the right]
 
-ChRIS plugins are mostly developed by ChRIS developers, and anecdotal evidence suggests that many developers simply find the "getting started" problem too complex. Observing this, our hypothesis is that simplifying this process could help many developers by lowering this "activation energy".
+[IMPORTANT]
+====
+*This is a reference and a design sandbox, not the supported way to start a plugin.* The supported way is `keel`, being built in https://github.com/HARBOR-Medical-AI/ChRIS-mise[mise] (https://github.com/HARBOR-Medical-AI/ChRIS-mise/issues/1699[issue 1699]): one engine with a command line, a place in a developer's berth and a screen in ARGUS. Until `keel` exists, use the https://github.com/FNNDSC/python-chrisapp-template[template] directly, or run this on your own machine.
 
-`pf_build` was developed as part of the philosophy of "reducing barrier to entry" for researchers and developers to get started with ChRIS applications. It attempts to reduce the task of plugin/application construction to simply entering a few details about the author and appliction, after which `pf_build` automates all the steps to create a fully fledged, albeit mostly dummy, application.
+`pf_build` is kept because it is the smallest complete example of two things: a web service standing in front of the template's `bootstrap.py`, and the PHAROS look on a screen that is not ARGUS. It runs on your machine, as you, and is not meant to be hosted for anyone else.
+====
 
-Regardless of ChRIS per se, the artifacts created by this service are useful as python applications in their own right, with bundled `Dockerfile`, `requirements.txt` and `setup.py` for "free", allowing one stop turn key creation of a fully fledged generic python project, albeit with a slight ChRIS-opiniation.
+== What it does
 
-== How To Run
+You give it a name, a title, a sentence of description, an owner and an email. It shows the plan before anything happens: the names as the template resolves them, where the result will live, and every file the bootstrap will move, rewrite or remove. Then, at your word, it runs these steps and shows each one's log as it goes:
 
-Consult the link:HOWTORUN.adoc[HOWTORUN] document for complete details on how to start an instance of the `pf_build` server. An important thing to keep in mind is that **the service needs to access github on behalf of some user**. This identity is passed to `pf_build` on startup via a github token stored in an environment variable. By default, all activity that `pf_build` will perform on github will be associated with that Personal Access Token (PAT).
+. Check the names against the template, and that the destination is free.
+. Create the repository on GitHub from https://github.com/FNNDSC/python-chrisapp-template[FNNDSC/python-chrisapp-template].
+. Clone it.
+. Run the template's `bootstrap.py`.
+. Sync the new project's environment and apply its lint fixes, so its first CI run is green.
+. Commit.
+. Push.
 
-Each call to the service API endpoint, however, offers the option to pass an override token for that call. In this way the service can be instantiated with a default identity, but still offer users the ability to use their own PATs.
+There are two targets. *github* does all seven under your own GitHub identity. *this machine* skips the two that touch GitHub: it makes the same plugin in a directory with one commit in it, and you add a remote when you are ready.
 
-== Workflow
-`pf_build` will:
+If a step fails, the build stops there, says what now exists, and deletes nothing. To try again under the same name you first remove what it left: the directory, and on the github target the repository, which is created early and is yours to delete. The image is never built here: the generated repository's own CI builds it, tests inside it and publishes it.
 
-- Instantiate a new instance of the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template].
-+
-Note that the github repo and activity will be associated with the user whose PAT was used to startup the service. Instructions for creating a PAT is out of scope of this document, but interested readers can consult the https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens[ relevant documentation].
+== Run it
 
-- Clone the instantiated template
-+
-Once instantiated, `pf_build` will clone this instantiated repo.
+You need `git`, Python 3.11 or later, a recent https://docs.astral.sh/uv/[uv] (0.13 is known to work; 0.5 cannot read the template's lockfile, and `pf_build` will say so), and Node 22 or later for the screen. For the github target you also need a GitHub credential: either `GH_TOKEN` in the environment, or the https://cli.github.com[GitHub CLI] logged in (`gh auth login`). Without one, only the *this machine* target is offered.
 
-- Edit the template `bootstrap.sh`
-+
-Based on the provided meta data, `pf_build` will edit the `boostrap.sh` in the cloned repo.
+----
+git clone https://github.com/FNNDSC/pf_build.git
+cd pf_build
 
-- Execute the template `bootstrap.sh`
-+
-Once edited, `pf_build` will execute the `boostrap.sh` in the cloned repo.
+uv venv .venv
+uv pip install --python .venv/bin/python -e ".[dev]"
 
-- Commit the changes
-+
-Finally, `pf_build` will commit these changes back to github, resulting in a fully instantiated ChRIS plugin/application suitable for immediate checkout and further development.
+cd ui && npm install && npm run build && cd ..
 
-Providing an explicit PAT in the call to `pf_build` is not required but might become the default in future.
+.venv/bin/pf_build
+----
 
-== API documentation
+Then open http://127.0.0.1:8000. Built apps land under `~/pf_build`; set `PF_BUILD_WORK_DIR` to put them elsewhere.
 
-See link:docs/API.adoc[here] for an overview of the API end point as well as a complete exemplar calling sequence.
+== Try the screen with nothing behind it
 
-== Features
-- Simple/single API POST endpoint
-- RESTful APIs with versioning
-- MongoDB integration using pfmongo
-- Dockerized deployment
+The screen can run on a simulated builder that makes nothing, which is how its look is worked on:
 
-(Note mongoDB integration is not currently complete and `pf_build` does store state information in a per-instantiated container! This will be changed in a future update.)
+----
+cd ui
+npm install
+npm run dev
+----
 
-== Contributing
-We welcome contributions! Please see link:CONTRIBUTING.adoc[CONTRIBUTING] for guidelines. We adhere strictly to our link:CODE_OF_CONDUCT.adoc[CODE_OF_CONDUCT].
+Open http://127.0.0.1:5173/?client=simulated. Add `&scene=ask`, `running`, `done` or `failed` to land on a state directly. In development and staging builds the head carries a skin toggle between PHAROS, the house look, and the imported LCARS look it is being judged against; a production build carries PHAROS only.
+
+== What it will not do
+
+* It does not authenticate anyone. It listens on `127.0.0.1` and refuses requests from pages on other sites, but it cannot tell one person on the machine from another: anyone logged in to the same computer can ask it to build, as you. Run it only on a machine that is yours alone, and never put it on a network.
+* It never holds a token of its own, never returns one, and never writes one to disk. It acts with the credential already on your machine.
+* It does not delete repositories, on failure or otherwise.
+* It does not track the template. When the template's bootstrap changes its contract, this breaks until someone updates it. The contract it was last checked against is in link:docs/architecture.adoc[the architecture note].
+
+== More
+
+* link:docs/purpose.adoc[Purpose]: the problem and who it is for.
+* link:docs/architecture.adoc[Architecture]: the service, the screen, the contract with the template, and the HTTP API.
+* link:docs/copy.adoc[The words on the screen]: who the explanations are written for, the shape each must have, and how they are tested on a reader.
+* link:docs/history.adoc[History]: the 2024 original, why it was rebuilt, and why its successor lives in mise.
 
 == License
-This project is licensed under the MIT License.
+
+MIT. The fonts under `ui/src/skin/fonts` are under the SIL Open Font License; their licences sit beside them.
 
 == Acknowledgements
-This project is developed and maintained by the FNNDSC at Boston Children's Hospital and contributors. It relies heavily on the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template] originally developed by Jennings Zhang at the FNNDSC.
+
+Developed at the FNNDSC, Boston Children's Hospital. It leans entirely on the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template], first written by Jennings Zhang.
