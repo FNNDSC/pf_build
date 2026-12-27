@@ -11,7 +11,19 @@ import type { Client } from './client.ts';
 import type { Build, Plan, Spec, Step } from './models.ts';
 import { buildSchema, planSchema, stationSchema } from './models.ts';
 import { packageName_checkIsUsable, packageName_derive } from './packageName.ts';
-import { elapsed_format, need_describe, type ScreenState, seats_list, state_create, step_choose } from './screen.ts';
+import {
+    build_sign,
+    elapsed_format,
+    need_describe,
+    pulse_read,
+    runNote_format,
+    type ScreenState,
+    seats_list,
+    STALE_MILLIS,
+    state_create,
+    step_choose,
+    waiting_describe,
+} from './screen.ts';
 import { simulatedClient_create } from './simulated.ts';
 import { skin_choose, skin_cycle } from './skin/skin.ts';
 import { STEP_TITLES, type StepTitle } from './steps.ts';
@@ -162,3 +174,26 @@ void test('BUILD is offered only when nothing is still needed', async (): Promis
     state.station = { ...state.station, targets: ['local'] };
     assert.equal(need_describe(state), 'This computer cannot build there. Choose the other place under "where".');
 });
+
+void test('a running step breathes while heard from, and goes quiet after three minutes', async (): Promise<void> => {
+    const clock: Clock = { millis: 1_000_000 };
+    const client: Client = client_make(clock, null);
+    const started: Build = await client.build_start(SPEC);
+    clock.millis += STEP_MILLIS * 0.5;
+    const first: Build = await client.build_get(started.id);
+    const again: Build = await client.build_get(started.id);
+    assert.equal(build_sign(first), build_sign(again));
+    clock.millis += STEP_MILLIS;
+    assert.notEqual(build_sign(first), build_sign(await client.build_get(started.id)));
+
+    const running: Step | null = step_choose(first, null);
+    assert.ok(running !== null);
+    const startedAt: number = Date.parse(running.startedAt ?? '');
+    assert.equal(pulse_read(startedAt, startedAt + STALE_MILLIS - 1), 'breathing');
+    assert.equal(pulse_read(startedAt, startedAt + STALE_MILLIS), 'stale');
+    assert.equal(runNote_format(running, 'breathing', startedAt, startedAt + 12_000), 'running · 0:12');
+    assert.equal(runNote_format(running, 'stale', startedAt, startedAt + 185_000), 'last heard · 3:05 ago');
+    assert.equal(waiting_describe(running), running.log[0]?.text);
+    assert.equal(waiting_describe({ ...running, log: [] }), 'This step has not said what it is doing yet.');
+});
+

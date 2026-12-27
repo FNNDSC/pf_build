@@ -357,10 +357,85 @@ button {
   line-height: 1.15;
 }
 
-.strip-step[data-state='running'] {
-  background: var(--lit);
-  color: var(--on-stone);
+/* A running step's words stand on a line of their own under its title. A
+ * step too narrow for them shows the clock alone. */
+.strip-step {
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.strip-title {
+  flex: 1 1 0;
+}
+
+.strip-note,
+.strip-clock {
+  flex: 0 0 100%;
+  font-family: var(--face-data);
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.strip-clock {
+  display: none;
+}
+
+/* ALIVE. The one home of every mark that says a thing is under way. A step
+ * that runs keeps its outline and its ink while its fill breathes from the
+ * ground to a tint of its hue and back. It never floods and never reaches the
+ * look of a step that is done, because a bright steady fill reads as finished.
+ * A step not heard from for three minutes stops breathing and stands dashed.
+ * A step that has just ended flashes once and is then still.
+ *
+ * Every drawing of the page makes these elements afresh, so each motion starts
+ * at --alive-phase, which the script sets to where the motion would now be. */
+:root {
+  --alive-hue: var(--busy);
+  --alive-period: 0.9s;
+  --alive-phase: 0s;
+}
+
+.strip-step[data-alive='breathing'] {
+  background: var(--ground);
+  color: var(--lit);
+  box-shadow: inset 0 0 0 2px var(--alive-hue);
+  animation: alive-breathe-fill var(--alive-period) ease-in-out var(--alive-phase) infinite alternate;
+}
+
+@keyframes alive-breathe-fill {
+  from {
+    background-color: var(--ground);
+  }
+  to {
+    background-color: color-mix(in srgb, var(--alive-hue) 38%, var(--ground));
+  }
+}
+
+.strip-step[data-alive='stale'] {
+  background: var(--ground);
+  color: var(--attention);
   box-shadow: none;
+  outline: 2px dashed var(--attention);
+  outline-offset: -2px;
+}
+
+.strip-step[data-landed] {
+  animation: alive-land 0.4s ease-out;
+}
+
+@keyframes alive-land {
+  from {
+    box-shadow: 0 0 0 4px var(--lit);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.readout[data-tone='stale'] .readout-value {
+  color: var(--attention);
 }
 
 .strip-step[data-state='done'] {
@@ -716,8 +791,8 @@ button {
   margin-top: 14px;
 }
 
-/* A wait shows that it is alive: a block that travels, declared here and
- * nowhere stamped by script. */
+/* A wait whose end cannot be counted: a block that paces under the words for
+ * what is waited on. It stands still once the step has gone quiet. */
 .running-bar {
   position: relative;
   height: 6px;
@@ -732,17 +807,23 @@ button {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 22%;
-  background: var(--busy);
-  animation: running-bar-travel 1.6s linear infinite;
+  width: 35%;
+  background: var(--alive-hue);
+  animation: alive-pace 1.4s linear var(--alive-phase) infinite;
 }
 
-@keyframes running-bar-travel {
+.running-bar[data-alive='stale']::after {
+  animation: none;
+  width: 100%;
+  background: repeating-linear-gradient(to right, var(--attention) 0 8px, transparent 8px 14px);
+}
+
+@keyframes alive-pace {
   from {
     transform: translateX(-100%);
   }
   to {
-    transform: translateX(460%);
+    transform: translateX(285%);
   }
 }
 
@@ -808,6 +889,17 @@ button {
     animation: none;
   }
 
+  /* Nothing moves. A running step stands at a still tint; its word and its
+   * clock, which are text that changes, still say that it runs. */
+  .strip-step[data-alive='breathing'] {
+    animation: none;
+    background: color-mix(in srgb, var(--alive-hue) 20%, var(--ground));
+  }
+
+  .strip-step[data-landed] {
+    animation: none;
+  }
+
   .running-bar::after {
     animation: none;
     width: 100%;
@@ -859,6 +951,15 @@ button {
 
   .strip-step {
     min-height: 34px;
+    gap: 2px 10px;
+  }
+
+  .strip-note {
+    display: none;
+  }
+
+  .strip-clock {
+    display: block;
   }
 }
 
@@ -873,6 +974,11 @@ button {
 
   .frame {
     padding: 8px 10px 8px 6px;
+  }
+
+  /* A step is too narrow here for its clock; the action row still shows one. */
+  .strip-clock {
+    display: none;
   }
 
   .tower-head,

@@ -25,7 +25,7 @@
  */
 
 import type { StepState } from '../models.ts';
-import type { Seat } from '../screen.ts';
+import type { Pulse, Seat } from '../screen.ts';
 import { node_create } from './dom.ts';
 
 /** How many flat segments the band is cut into. */
@@ -79,7 +79,15 @@ export interface Frame {
  *
  * @example
  * ```ts
- * const item: StripItem = { key: 'lint', title: 'Sync and lint', state: 'running' };
+ * const item: StripItem = {
+ *     key: 'lint',
+ *     title: 'Sync and lint',
+ *     state: 'running',
+ *     pulse: 'breathing',
+ *     note: 'running · 0:12',
+ *     clock: '0:12',
+ *     landed: false,
+ * };
  * ```
  */
 export interface StripItem {
@@ -89,6 +97,14 @@ export interface StripItem {
     readonly title: string;
     /** How far it has come, or `planned` before any build exists. */
     readonly state: StepState | 'planned';
+    /** Whether a running step is still being heard from; null for a step that is not running. */
+    readonly pulse: Pulse | null;
+    /** The words a running step wears, clock included, or null for a step that wears none. */
+    readonly note: string | null;
+    /** The clock alone, for a step too narrow for the words; null when `note` is. */
+    readonly clock: string | null;
+    /** True on the one drawing in which the step is first seen to have ended. */
+    readonly landed: boolean;
 }
 
 /**
@@ -295,10 +311,18 @@ export function strip_draw(
             const pressable: boolean = choose !== null && item.state !== 'planned' && item.state !== 'pending';
             const face: HTMLElement = node_create(pressable ? 'button' : 'span', {
                 className: 'strip-step chrome',
-                attributes: { 'data-state': item.state, title: item.title, ...(pressable ? { type: 'button' } : {}) },
+                attributes: {
+                    'data-state': item.state,
+                    title: item.title,
+                    ...(pressable ? { type: 'button' } : {}),
+                    ...(item.pulse === null ? {} : { 'data-alive': item.pulse }),
+                    ...(item.landed ? { 'data-landed': 'true' } : {}),
+                },
                 children: [
                     node_create('span', { className: 'strip-count', text: String(index + 1) }),
                     node_create('span', { className: 'strip-title', text: item.title }),
+                    ...(item.note === null ? [] : [node_create('span', { className: 'strip-note', text: item.note })]),
+                    ...(item.clock === null ? [] : [node_create('span', { className: 'strip-clock', text: item.clock })]),
                 ],
             });
             if (item.key === shownKey) {

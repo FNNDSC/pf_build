@@ -24,7 +24,20 @@
 import { type Client, ClientError } from './client.ts';
 import type { Topic } from './copy.ts';
 import type { Build, Spec, Step, Target } from './models.ts';
-import { draft_checkIsWhole, elapsed_format, need_describe, type ScreenState, type Seat, seats_list, state_create, step_choose } from './screen.ts';
+import {
+    build_sign,
+    draft_checkIsWhole,
+    elapsed_format,
+    need_describe,
+    type Pulse,
+    pulse_read,
+    runNote_format,
+    type ScreenState,
+    type Seat,
+    seats_list,
+    state_create,
+    step_choose,
+} from './screen.ts';
 import { type Skin, skin_apply, skin_cycle, SKIN_KEY } from './skin/skin.ts';
 import { STEP_TITLES, type StepTitle } from './steps.ts';
 import { node_create, pill_create, readout_create } from './view/dom.ts';
@@ -40,6 +53,12 @@ const POLL_MILLIS: number = 700;
 
 /** What marks a build's identifier in the address, so a reload finds it. */
 const BUILD_HASH: string = '#build=';
+
+/**
+ * The span, in milliseconds, after which every motion that shows a wait is
+ * back where it began: the least span both a breath and a pass of the bar divide.
+ */
+const ALIVE_CYCLE_MILLIS: number = 12_600;
 
 /** A spec that fills the form for a scene, so a look can be judged with content in it. */
 const SCENE_SPEC: Spec = {
@@ -110,6 +129,12 @@ export class App {
     private planSerial: number = 0;
     /** The timer that reads a running build. */
     private pollTimer: number | null = null;
+    /** When the build on stage last said anything new, in milliseconds since the epoch. */
+    private heardAt: number = 0;
+    /** The news of the build on stage as last read, to tell a new reading from a repeat. */
+    private heardSign: string = '';
+    /** Keys of the steps first seen ended in the reading being drawn. */
+    private landed: ReadonlySet<string> = new Set<string>();
 
     /**
      * Build the frame and put it on the page, with nothing read yet.
@@ -386,6 +411,8 @@ export class App {
     private build_show(build: Build): void {
         this.state.build = build;
         this.state.stepKey = null;
+        this.heardAt = Date.now();
+        this.heardSign = build_sign(build);
         this.state.seat = build.state === 'running' ? 'progress' : 'result';
         history.replaceState(null, '', `${location.pathname}${location.search}${BUILD_HASH}${build.id}`);
         if (build.state === 'running' && this.pollTimer === null) {
@@ -407,6 +434,7 @@ export class App {
         try {
             const build: Build = await this.client.build_get(this.state.build.id);
             const ended: boolean = build.state !== 'running';
+            this.news_take(this.state.build, build);
             this.state.build = build;
             this.state.buildError = null;
             if (ended && this.pollTimer !== null) {
@@ -418,6 +446,33 @@ export class App {
             this.state.buildError = error instanceof ClientError ? error.message : 'The build could not be read.';
         }
         this.screen_draw();
+        this.landed = new Set<string>();
+    }
+
+    /**
+     * Note what a new reading of the build says that the last one did not.
+     *
+     * A reading that differs is news, and the time of it is kept, so that a
+     * build gone quiet can be told from one still talking. The steps that
+     * ended between the two readings are kept for the one drawing that follows.
+     *
+     * @param before - The build as it was last read.
+     * @param after - The build as just read.
+     */
+    private news_take(before: Build, after: Build): void {
+        const sign: string = build_sign(after);
+        if (sign !== this.heardSign) {
+            this.heardSign = sign;
+            this.heardAt = Date.now();
+        }
+        const wasRunning: Set<string> = new Set<string>(
+            before.steps.filter((step: Step): boolean => step.state !== 'done' && step.state !== 'failed').map((step: Step): string => step.key),
+        );
+        this.landed = new Set<string>(
+            after.steps
+                .filter((step: Step): boolean => (step.state === 'done' || step.state === 'failed') && wasRunning.has(step.key))
+                .map((step: Step): string => step.key),
+        );
     }
 
     /**
@@ -493,10 +548,23 @@ export class App {
      */
     private strip_list(): StripItem[] {
         if (this.state.build !== null && this.state.seat !== 'spec') {
-            return this.state.build.steps.map((step: Step): StripItem => ({ key: step.key, title: step.title, state: step.state }));
+            const now: number = Date.now();
+            const pulse: Pulse = pulse_read(this.heardAt, now);
+            return this.state.build.steps.map((step: Step): StripItem => {
+                const running: boolean = step.state === 'running';
+                return {
+                    key: step.key,
+                    title: step.title,
+                    state: step.state,
+                    pulse: running ? pulse : null,
+                    note: running ? runNote_format(step, pulse, this.heardAt, now) : null,
+                    clock: running ? elapsed_format(step.startedAt, null, now) : null,
+                    landed: this.landed.has(step.key),
+                };
+            });
         }
         return STEP_TITLES[this.state.draft.target].map(
-            (title: StepTitle): StripItem => ({ key: title.key, title: title.title, state: 'planned' }),
+            (title: StepTitle): StripItem => ({ key: title.key, title: title.title, state: 'planned', pulse: null, note: null, clock: null, landed: false }),
         );
     }
 
@@ -527,8 +595,10 @@ export class App {
             }
         } else if (build !== null && build.state === 'running') {
             const running: Step | undefined = build.steps.find((step: Step): boolean => step.state === 'running');
-            const clock: string = elapsed_format(build.startedAt, null, Date.now());
-            row.push(readout_create('running', `${running?.title ?? 'between steps'} · ${clock}`, 'busy'));
+            const now: number = Date.now();
+            const clock: string = elapsed_format(build.startedAt, null, now);
+            const tone: string = pulse_read(this.heardAt, now) === 'stale' ? 'stale' : 'busy';
+            row.push(readout_create('running', `${running?.title ?? 'between steps'} · ${clock}`, tone));
         } else if (build !== null) {
             row.push(
                 pill_create('new', 'plain', (): void => {
@@ -541,7 +611,12 @@ export class App {
 
     /**
     /**
-     * Tell the skin how far the build has come, as two numbers it may draw.
+     * Tell the skin how far the build has come, as two numbers it may draw,
+     * and where in its cycle a motion that shows a wait now stands.
+     *
+     * The strip and the panel are drawn afresh on every reading of a build,
+     * and a motion that began again each time would never finish a breath.
+     * The phase lets each new drawing take the motion up where the last left it.
      *
      * A skin that rules a scale needs to know its divisions and how many are
      * passed. They are set as custom properties so that drawing them stays
@@ -553,6 +628,7 @@ export class App {
         const steps: readonly Step[] = build?.steps ?? [];
         const total: number = build === null ? STEP_TITLES[this.state.draft.target].length : steps.length;
         const reached: number = steps.filter((step: Step): boolean => step.state === 'done').length;
+        document.documentElement.style.setProperty('--alive-phase', `-${String(Date.now() % ALIVE_CYCLE_MILLIS)}ms`);
         document.documentElement.style.setProperty('--steps', String(total));
         document.documentElement.style.setProperty('--reached', String(reached));
     }
@@ -592,7 +668,7 @@ export class App {
         }
         this.offer_draw();
         if (build !== null) {
-            this.sections.progress.replaceChildren(progress_create(build, shown, Date.now()));
+            this.sections.progress.replaceChildren(progress_create(build, shown, Date.now(), this.heardAt));
             const log: Element | null = this.sections.progress.querySelector('.log');
             log?.scrollTo(0, log.scrollHeight);
             this.sections.result.replaceChildren(...(build.state === 'running' ? [] : [result_create(build)]));
