@@ -4,6 +4,9 @@
  * decoration; only what can be pressed is a filled shape. */
 
 :root {
+  --rail-width: 12px;
+  --gutter-move: 0.5s;
+  --gutter-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tower-width: 168px;
   --tower-gap: 14px;
   --seat-bar: 14px;
@@ -60,19 +63,100 @@ button {
 
 /* ------------------------------------------------------------- the frame */
 
+/* Two columns and two rows. The tower and the column lend their children to
+ * this grid, so the tower's head is exactly as tall as the page's head and a
+ * seat stands beside the stage it shows, however many lines the head needs. */
 .frame {
   display: grid;
   grid-template-columns: var(--tower-width) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   column-gap: var(--tower-gap);
+  overflow: hidden;
+  transition: grid-template-columns var(--gutter-move) var(--gutter-ease);
   height: 100vh;
+  height: 100dvh;
   padding: 12px 18px 12px 10px;
 }
 
-.tower {
+.tower,
+.column {
+  display: contents;
+}
+
+/* THE GUTTER AWAY. AEGIS: chrome dismisses from its own edge. A press on the
+ * seat already current sends the gutter off the page's left side and hands
+ * its width to the stage: the first column narrows to a strip, and the tower,
+ * which keeps its width and holds to the column's right edge, goes with it.
+ * What is left is a strip on the left edge, over the middle three fifths of
+ * the page's height, that slowly beckons: something is off the screen, and
+ * this restores it. Esc does the same. Away, the tower is also out of the
+ * keyboard's reach, which a seat nobody can see should be. */
+.tower-head,
+.tower-body {
+  justify-self: end;
+  width: var(--tower-width);
+  transition: visibility 0s;
+}
+
+.frame[data-gutter='away'] {
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+}
+
+.frame[data-gutter='away'] .tower-head,
+.frame[data-gutter='away'] .tower-body {
+  visibility: hidden;
+  transition: visibility 0s var(--gutter-move);
+}
+
+.tower-rail {
+  position: fixed;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  z-index: 10;
+  width: var(--rail-width);
+  padding: 0;
+  background: var(--attention);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.frame[data-gutter='away'] .tower-rail {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.12s linear var(--gutter-move);
+  animation: rail-beckon 3.5s ease-in-out infinite;
+}
+
+.frame[data-gutter='away'] .tower-rail:hover {
+  animation: none;
+  filter: brightness(1.25);
+}
+
+@keyframes rail-beckon {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.2);
+  }
+}
+
+/* Parts only a skin with a double frame draws: the block that turns the
+ * gutter into a second band, and that band at the head of the stage. */
+.tower-cap,
+.band.stage-band {
+  display: none;
+}
+
+.tower-body {
+  grid-area: 2 / 1;
   display: flex;
   flex-direction: column;
   gap: var(--joint);
   min-height: 0;
+  padding-top: var(--joint);
 }
 
 .tower-head {
@@ -81,7 +165,8 @@ button {
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
-  height: var(--head-height);
+  grid-area: 1 / 1;
+  min-height: var(--head-height);
   padding: 10px 12px;
   background: var(--structure);
   color: var(--on-stone);
@@ -156,13 +241,6 @@ button {
   font-size: 0.85rem;
 }
 
-.column {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
 /* -------------------------------------------------------------- the head */
 
 .head {
@@ -170,7 +248,9 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: var(--head-height);
+  grid-area: 1 / 2;
+  min-width: 0;
+  min-height: var(--head-height);
 }
 
 .head-top {
@@ -225,8 +305,10 @@ button {
 /* ------------------------------------------------------------- the stage */
 
 .stage {
-  flex: 1;
+  position: relative;
+  grid-area: 2 / 2;
   display: flex;
+  min-width: 0;
   flex-direction: column;
   min-height: 0;
   padding: var(--deck-gap) 0 0 var(--stage-inset);
@@ -396,8 +478,8 @@ button {
 }
 
 /* A hint is one line, always shown, in full ink. The pill beside it opens
- * the fuller explanation in a pane on the other panel, so the form stays one
- * screen long and the long text is there for whoever wants it. */
+ * the fuller explanation in a pane directly under it, so the form stays short
+ * and the long text appears where the reader is looking. */
 .field-hint {
   display: flex;
   gap: 12px;
@@ -430,7 +512,7 @@ button {
 }
 
 .about {
-  margin-bottom: 20px;
+  margin: 10px 0 4px;
   padding: 12px 18px 16px;
   box-shadow: inset 0 0 0 2px var(--action);
 }
@@ -697,6 +779,14 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --gutter-move: 0s;
+  }
+
+  .frame[data-gutter='away'] .tower-rail {
+    animation: none;
+  }
+
   .running-bar::after {
     animation: none;
     width: 100%;
@@ -704,12 +794,90 @@ button {
   }
 }
 
+/* A narrow page. The readouts leave the title's row for one of their own,
+ * where a long path has the page's width to break in; the head grows to hold
+ * them. The gutter gives up width it does not need. */
+@media (max-width: 1100px) {
+  .head-top {
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    padding-bottom: 10px;
+  }
+
+  .head-tools {
+    margin-left: auto;
+  }
+
+  .head-readouts {
+    order: 3;
+    flex: 1 0 100%;
+    padding-top: 0;
+  }
+}
+
 @media (max-width: 900px) {
+  :root:root {
+    --tower-width: 104px;
+  }
+
+  .tower-mark {
+    font-size: 1.05rem;
+  }
+
+  .head-title {
+    font-size: 1.7rem;
+  }
+
   .view-spec {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .strip-title {
     display: none;
+  }
+
+  .strip-step {
+    min-height: 34px;
+  }
+}
+
+/* A phone held upright. The gutter keeps only what a seat's word needs, and a
+ * field's label stands over its control instead of beside it. */
+@media (max-width: 600px) {
+  :root:root {
+    --tower-width: 76px;
+    --tower-gap: 10px;
+    --label-size: 0.9rem;
+  }
+
+  .frame {
+    padding: 8px 10px 8px 6px;
+  }
+
+  .tower-head,
+  .seat,
+  .tower-foot {
+    padding: 6px 8px;
+  }
+
+  .tower-mark {
+    font-size: 0.85rem;
+  }
+
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field-label {
+    text-align: left;
+  }
+
+  .field-choice {
+    flex-wrap: wrap;
+  }
+
+  .readouts .readout-label {
+    width: auto;
+    text-align: left;
   }
 }

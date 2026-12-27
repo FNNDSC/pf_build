@@ -1,0 +1,211 @@
+/* LCARS-SKETCH. An approximation of the LCARS idiom, drawn from memory so
+ * that PHAROS can be judged beside a look of that family. It is not ARGUS's
+ * frame and must not be taken for it: ARGUS's lives in mise, at
+ * apps/argus/src/lcars/argus.css, and has a double frame (two bands, two
+ * elbows, a gap between) that this sketch does not attempt. Carried by
+ * development and staging builds and never by a production one. The
+ * discipline under it is the same as PHAROS's; only the ornament differs. */
+
+@font-face {
+  font-family: Antonio;
+  src: url('./fonts/antonio-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Antonio;
+  src: url('./fonts/antonio-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root[data-theme='lcars-sketch'] {
+  --ground: #000;
+  --ink: #fc9;
+  --ink-dim: #c8854a;
+  --lit: #fec;
+  --structure: #fa4;
+  --action: #f91;
+  --course-a: #c50;
+  --course-b: #f70;
+  --deep: #7a3200;
+  --on-stone: #000;
+  --attention: #fec;
+  --act: #f40;
+  --good: #fc9;
+  --busy: #fec;
+  --bad: #ff5c5c;
+  --face-label: Antonio, 'Arial Narrow', sans-serif;
+  --face-data: 'JetBrains Mono', ui-monospace, monospace;
+  --label-case: uppercase;
+  --label-track: 0.04em;
+  --label-size: 1.3rem;
+  --joint: 8px;
+  --tower-gap: 0px;
+  --stage-inset: 50px;
+  --frame-gap: 14px;
+  --elbow: 84px;
+  --elbow-inner: 38px;
+}
+
+/* The elbow: the head block's foot sweeps into the band. Outer half is the
+ * block's own corner; inner half is a square of ground with a corner rounded
+ * away, laid in the angle. */
+[data-theme='lcars-sketch'] .tower-head {
+  border-bottom-left-radius: var(--elbow);
+}
+
+[data-theme='lcars-sketch'] .band {
+  gap: var(--joint);
+}
+
+[data-theme='lcars-sketch'] .head .band::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: var(--elbow-inner);
+  height: var(--elbow-inner);
+  background: radial-gradient(
+    circle at 100% 0,
+    var(--ground) calc(var(--elbow-inner) - 0.5px),
+    var(--structure) var(--elbow-inner)
+  );
+}
+
+[data-theme='lcars-sketch'] .band-segment:nth-child(1) {
+  flex: 6;
+}
+[data-theme='lcars-sketch'] .band-segment:nth-child(2) {
+  flex: 1;
+  background: var(--course-b);
+}
+[data-theme='lcars-sketch'] .band-segment:nth-child(3) {
+  flex: 3;
+  background: var(--action);
+}
+[data-theme='lcars-sketch'] .band-segment:nth-child(4) {
+  flex: 1;
+  background: var(--course-a);
+}
+[data-theme='lcars-sketch'] .band-segment:nth-child(5) {
+  flex: 2;
+  background: var(--lit);
+}
+
+/* The band ends square. An end cap is punctuation, and this band has
+ * nothing to punctuate. */
+[data-theme='lcars-sketch'] .band-end {
+  background: var(--action);
+}
+
+/* THE DOUBLE FRAME. The head closes on a band whose elbow turns down; after
+ * a gap of empty ground the body opens on a second band whose elbow turns
+ * up. The gutter joins both: its head block sweeps into the first, and a
+ * plain cap at the top of its body column sweeps into the second. The cap is
+ * not a seat: a hollow current seat bent round the sweep would read as a
+ * broken corner. The second band is frame and says nothing. The geometry is
+ * the mise session's sketch for this skin, written fresh; the sweep, fillet
+ * and band sizes are this skin's own and are not ARGUS's measurements. */
+[data-theme='lcars-sketch'] .tower-body,
+[data-theme='lcars-sketch'] .stage {
+  margin-top: var(--frame-gap);
+}
+
+[data-theme='lcars-sketch'] .tower-body {
+  padding-top: 0;
+}
+
+[data-theme='lcars-sketch'] .tower-seats {
+  margin-top: 0;
+}
+
+[data-theme='lcars-sketch'] .tower-cap {
+  display: block;
+  flex: none;
+  height: calc(var(--elbow) + var(--band-height));
+  background: var(--structure);
+  border-top-left-radius: var(--elbow);
+}
+
+[data-theme='lcars-sketch'] .stage {
+  padding-top: 0;
+}
+
+[data-theme='lcars-sketch'] .band.stage-band {
+  display: flex;
+  flex: none;
+  margin: 0 0 var(--deck-gap) calc(-1 * var(--stage-inset));
+}
+
+[data-theme='lcars-sketch'] .stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--band-height);
+  width: var(--elbow-inner);
+  height: var(--elbow-inner);
+  background: radial-gradient(
+    circle at 100% 100%,
+    var(--ground) calc(var(--elbow-inner) - 0.5px),
+    var(--structure) var(--elbow-inner)
+  );
+}
+
+/* With the gutter away there is no turn to carry, so neither fillet is drawn. */
+[data-theme='lcars-sketch'] .frame[data-gutter='away'] .head .band::before,
+[data-theme='lcars-sketch'] .frame[data-gutter='away'] .stage::before {
+  display: none;
+}
+
+/* A choice: both answers are filled, since both can be pressed, and the one
+ * that is set is the bright one. */
+[data-theme='lcars-sketch'] .pill[aria-pressed='false'] {
+  background: var(--deep);
+  color: var(--ink);
+}
+
+[data-theme='lcars-sketch'] .pill[aria-pressed='true'] {
+  background: var(--lit);
+  color: var(--on-stone);
+  box-shadow: none;
+}
+
+[data-theme='lcars-sketch'] .tower-foot {
+  border-bottom-left-radius: 40px;
+  color: var(--on-stone);
+  background: var(--course-a);
+}
+
+[data-theme='lcars-sketch'] .seat[aria-current='page']::after {
+  left: calc(100% + 4px);
+}
+
+[data-theme='lcars-sketch'] .pill {
+  border-radius: 999px;
+}
+
+[data-theme='lcars-sketch'] .strip-item:first-child .strip-step {
+  border-radius: 999px 0 0 999px;
+  padding-left: 20px;
+}
+
+[data-theme='lcars-sketch'] .strip-item:last-child .strip-step {
+  border-radius: 0 999px 999px 0;
+}
+
+[data-theme='lcars-sketch'] .head-title {
+  font-weight: 400;
+  font-size: 2.5rem;
+}
+
+/* The strip the gutter leaves at the page's edge, rounded as ARGUS rounds its own. */
+[data-theme='lcars-sketch'] .tower-rail {
+  border-radius: 0 6px 6px 0;
+}
+
+/* A "more" pill is not one of two answers; unpressed, it is an ordinary pill. */
+[data-theme='lcars-sketch'] .pill[data-role='more'][aria-pressed='false'] {
+  background: var(--action);
+  color: var(--on-stone);
+}

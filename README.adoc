@@ -55,7 +55,7 @@ npm install
 npm run dev
 ----
 
-Open http://127.0.0.1:5173/?client=simulated. Add `&scene=ask`, `running`, `done` or `failed` to land on a state directly. In development and staging builds the head carries a skin toggle between PHAROS, the house look, and the imported LCARS look it is being judged against; a production build carries PHAROS only.
+Open http://127.0.0.1:5173/?client=simulated. Add `&scene=ask`, `running`, `done` or `failed` to land on a state directly. In development and staging builds the head carries a skin toggle between PHAROS, the house look, and `lcars-sketch`, a sketch of the LCARS idiom it is being judged against (drawn from memory; it is not the ARGUS frame, which lives in mise); a production build carries PHAROS only.
 
 == What it will not do
 

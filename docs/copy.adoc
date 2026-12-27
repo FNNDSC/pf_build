@@ -19,7 +19,7 @@ A newcomer needs the long explanation once, and a form that lays every long expl
 
 *The hint* is always shown under the control. It is one line, about twenty words at most, and says what to do here with an example where one helps. It is still a whole sentence in plain words: short is not the same as clipped.
 
-*The pane* holds the full explanation. A pill beside the hint, `more…`, opens it on the panel beside the form; the pill stays pressed while its pane is open, and pressing it again, or `close`, puts the pane away. One pane is open at a time. This is the frame's own way of going deeper: a pill is pressed and a pane answers, with nothing covering the form.
+*The pane* holds the full explanation. A pill beside the hint, `more…`, opens it directly under the hint, next to the control it explains; the pill stays pressed while its pane is open, and pressing it again, or `close`, puts the pane away. One pane is open at a time. This is the frame's own way of going deeper: a pill is pressed and a pane answers, where the reader is looking and with nothing covering the form. A pane that opened elsewhere on the page could land off the screen on a narrow device, and the press would seem to do nothing.
 
 The first version of these rules put the full explanation under every field. It was clear and far too long. The balance is the hint for everyone and the pane for whoever wants it.
 

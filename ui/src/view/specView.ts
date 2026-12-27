@@ -150,14 +150,16 @@ function textControl_create(
  * Make the line under a control: its hint, and the pill that opens the rest.
  *
  * The hint is always shown and is one line. The fuller explanation is long,
- * so it is not laid under every field; the pill opens it in a pane beside
- * the form, and is pressed while that pane is about this field.
+ * so it is not laid under every field; the pill opens it in a pane directly
+ * under the hint, and is pressed while that pane is open. An explanation
+ * stands next to what it explains: opened anywhere else, it can land off the
+ * screen, and the reader has pressed a control and seen nothing happen.
  *
  * @param topic - What the line is about.
  * @param hint - The hint, from `copy.ts`.
  * @param state - The screen's state, which knows what is being explained.
  * @param handlers - Where a press of the pill is reported.
- * @returns The line.
+ * @returns The line, with the pane under it when this topic is the one open.
  */
 function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: SpecHandlers): HTMLElement {
     const pill: HTMLButtonElement = pill_create(MORE_WORDS.open, 'more', (): void => {
@@ -165,9 +167,13 @@ function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: S
     });
     pill.setAttribute('aria-pressed', String(state.explaining === topic));
     pill.setAttribute('aria-label', `more about ${topic}`);
-    return node_create('div', {
+    const line: HTMLElement = node_create('div', {
         className: 'field-hint',
         children: [node_create('p', { className: 'field-help', text: hint }), pill],
+    });
+    return node_create('div', {
+        className: 'field-guide',
+        children: [line, ...(state.explaining === topic ? about_create(state, handlers) : [])],
     });
 }
 
@@ -370,6 +376,8 @@ function sentences_create(title: string, lines: readonly string[], tone: string)
 /**
  * Make the pane that holds the fuller explanation of one thing on the form.
  *
+ * `hint_create` places it, under the hint whose pill opened it.
+ *
  * @param state - The screen's state, which says what is being explained.
  * @param handlers - Where a press of close is reported.
  * @returns The pane, or nothing when no explanation is open.
@@ -495,7 +503,6 @@ function plan_draw(plan: Plan, asking: boolean, handlers: SpecHandlers): HTMLEle
 export function offer_create(state: ScreenState, handlers: SpecHandlers): HTMLElement {
     const children: HTMLElement[] = [
         node_create('h2', { className: 'panel-title chrome', text: 'what this will do' }),
-        ...about_create(state, handlers),
     ];
     if (state.stationError !== null) {
         children.push(

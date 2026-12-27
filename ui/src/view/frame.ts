@@ -9,6 +9,7 @@
  * - Frame: the regions a view may fill.
  * - frame_create: build the frame.
  * - seats_draw: draw the gutter's seats, the current one marked.
+ * - gutter_set: slide the gutter away, or bring it back.
  * - strip_draw: draw the steps across the top of the stage.
  *
  * Typical usage:
@@ -31,6 +32,19 @@ import { node_create } from './dom.ts';
 const BAND_SEGMENTS: number = 5;
 
 /**
+ * Whether the gutter is in view, or away with only its strip showing.
+ *
+ * The words are ARGUS's (`data-gutter='away'`), so the two screens can be
+ * read side by side.
+ *
+ * @example
+ * ```ts
+ * const state: GutterState = 'away';
+ * ```
+ */
+export type GutterState = 'open' | 'away';
+
+/**
  * The regions of the frame a view may fill.
  *
  * @example
@@ -44,6 +58,8 @@ export interface Frame {
     readonly root: HTMLElement;
     /** The gutter's seats. */
     readonly seats: HTMLElement;
+    /** The rail left at the page's edge when the gutter is slid away; pressing it brings the gutter back. */
+    readonly rail: HTMLButtonElement;
     /** The foot of the tower, for a word about the builder. */
     readonly foot: HTMLElement;
     /** Readouts in the head: who, where, with what. */
@@ -76,13 +92,22 @@ export interface StripItem {
 }
 
 /**
- * Build the tower: the lamp room, the seats, and the base.
+ * Build the tower: its head, and under it the seats, the fill and the foot.
+ *
+ * The body opens with a cap: a plain block, never a seat, that a skin with a
+ * second band may use to carry the gutter's turn into it. A skin without one
+ * does not draw it.
+ *
+ * The head is the tower's own child and the rest stand in a body, so that the
+ * frame can lay the head beside the page's head and the body beside the
+ * stage, each pair the same height however tall the page's head grows.
  *
  * @param seats - The element the seats are drawn into.
  * @param foot - The element at the tower's base.
+ * @param rail - The rail that stands in for the tower while it is slid away.
  * @returns The tower.
  */
-function tower_create(seats: HTMLElement, foot: HTMLElement): HTMLElement {
+function tower_create(seats: HTMLElement, foot: HTMLElement, rail: HTMLElement): HTMLElement {
     return node_create('aside', {
         className: 'tower',
         children: [
@@ -90,25 +115,63 @@ function tower_create(seats: HTMLElement, foot: HTMLElement): HTMLElement {
                 className: 'tower-head',
                 children: [node_create('span', { className: 'tower-mark chrome', text: 'pf_build' })],
             }),
-            seats,
-            node_create('div', { className: 'tower-fill' }),
-            foot,
+            node_create('div', {
+                className: 'tower-body',
+                children: [
+                    node_create('div', { className: 'tower-cap', attributes: { 'aria-hidden': 'true' } }),
+                    seats,
+                    node_create('div', { className: 'tower-fill' }),
+                    foot,
+                ],
+            }),
+            rail,
         ],
     });
 }
 
 /**
- * Build the band that closes the head: flat segments and an end.
+ * Build a band: flat segments and an end.
  *
+ * The head always closes on one. The stage opens on a second, which is frame
+ * and nothing else: it cannot be pressed and says nothing, so it is hidden
+ * from a screen reader, and only a skin with a double frame draws it.
+ *
+ * @param place - Which band this is.
  * @returns The band.
  */
-function band_create(): HTMLElement {
+function band_create(place: 'head' | 'stage'): HTMLElement {
     const segments: HTMLElement[] = Array.from(
         { length: BAND_SEGMENTS },
         (_unused: unknown, index: number): HTMLElement =>
             node_create('span', { className: 'band-segment', attributes: { style: `--place: ${String(index)}` } }),
     );
-    return node_create('div', { className: 'band', children: [...segments, node_create('span', { className: 'band-end' })] });
+    return node_create('div', {
+        className: place === 'head' ? 'band' : 'band stage-band',
+        attributes: place === 'head' ? {} : { 'aria-hidden': 'true' },
+        children: [...segments, node_create('span', { className: 'band-end' })],
+    });
+}
+
+/**
+ * Slide the gutter away, or bring it back.
+ *
+ * This is AEGIS's law chrome-dismisses-from-its-own-edge, as ARGUS keeps it.
+ * The frame carries the state as `data-gutter`. Away, the gutter leaves a
+ * strip on the page's left edge: something is off the screen, and the strip
+ * is the control that restores it. The state is never kept: a reload shows
+ * the gutter again.
+ *
+ * @param frame - The frame.
+ * @param state - Where the gutter should be.
+ *
+ * @example
+ * ```ts
+ * gutter_set(frame, 'away');
+ * ```
+ */
+export function gutter_set(frame: Pick<Frame, 'root' | 'rail'>, state: GutterState): void {
+    frame.root.setAttribute('data-gutter', state);
+    frame.rail.setAttribute('aria-expanded', String(state === 'open'));
 }
 
 /**
@@ -125,6 +188,10 @@ function band_create(): HTMLElement {
 export function frame_create(): Frame {
     const seats: HTMLElement = node_create('nav', { className: 'tower-seats', attributes: { 'aria-label': 'views' } });
     const foot: HTMLElement = node_create('div', { className: 'tower-foot chrome' });
+    const rail: HTMLButtonElement = node_create('button', {
+        className: 'tower-rail',
+        attributes: { type: 'button', 'aria-label': 'restore gutter', title: 'restore gutter' },
+    });
     const readouts: HTMLElement = node_create('div', { className: 'head-readouts' });
     const tools: HTMLElement = node_create('div', { className: 'head-tools' });
     const strip: HTMLElement = node_create('ol', { className: 'strip', attributes: { 'aria-label': 'steps' } });
@@ -137,15 +204,26 @@ export function frame_create(): Frame {
                 className: 'head-top',
                 children: [node_create('h1', { className: 'head-title chrome', text: 'plugin factory' }), readouts, tools],
             }),
-            band_create(),
+            band_create('head'),
         ],
     });
-    const stage: HTMLElement = node_create('main', { className: 'stage', children: [strip, actions, body] });
+    const stage: HTMLElement = node_create('main', { className: 'stage', children: [band_create('stage'), strip, actions, body] });
     const root: HTMLElement = node_create('div', {
         className: 'frame',
-        children: [tower_create(seats, foot), node_create('div', { className: 'column', children: [head, stage] })],
+        children: [tower_create(seats, foot, rail), node_create('div', { className: 'column', children: [head, stage] })],
     });
-    return { root, seats, foot, readouts, tools, strip, actions, body };
+    const frame: Frame = { root, seats, rail, foot, readouts, tools, strip, actions, body };
+    gutter_set(frame, 'open');
+    rail.addEventListener('click', (): void => {
+        gutter_set(frame, 'open');
+    });
+    // Esc is the keyboard's way back, as the strip is the pointer's.
+    document.addEventListener('keydown', (event: KeyboardEvent): void => {
+        if (event.key === 'Escape' && root.getAttribute('data-gutter') === 'away') {
+            gutter_set(frame, 'open');
+        }
+    });
+    return frame;
 }
 
 /**
@@ -153,6 +231,11 @@ export function frame_create(): Frame {
  *
  * The seat of the view on stage is marked with `aria-current="page"` and
  * nothing else; how a current seat looks is the skin's business.
+ *
+ * A press on another seat goes to its view and nothing else, so a press
+ * always shows its target. A press on the seat already current has nowhere
+ * to go, and it is the one that sends the gutter away, giving its width to
+ * the stage. Going to a view brings the gutter back.
  *
  * @param frame - The frame.
  * @param seats - The seats that exist now, in order.
@@ -176,6 +259,7 @@ export function seats_draw(frame: Frame, seats: readonly Seat[], current: Seat, 
                 button.setAttribute('aria-current', 'page');
             }
             button.addEventListener('click', (): void => {
+                gutter_set(frame, seat === current ? 'away' : 'open');
                 choose(seat);
             });
             return button;
