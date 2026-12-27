@@ -25,7 +25,7 @@
  * @module
  */
 
-import type { Topic } from './copy.ts';
+import { lack_describe, NEED_COPY, problems_describe, REQUIRED_FIELDS, type TextField, type Topic } from './copy.ts';
 import type { Build, Plan, Spec, Station, Step, Target } from './models.ts';
 
 /** The views the gutter can seat. */
@@ -137,25 +137,18 @@ export function seats_list(build: Build | null): Seat[] {
 }
 
 /**
- * Say what the draft still lacks before a question about it is worth asking.
+ * List the required boxes the draft has left empty.
  *
  * @param draft - What the person has asked for so far.
- * @returns The missing thing in a few words, or null when nothing is missing.
+ * @returns The empty required fields, in the form's order. Empty when none is.
+ *
+ * @example
+ * ```ts
+ * fields_listLacking(state_create('local').draft); // ['name', 'description', 'owner', 'email']
+ * ```
  */
-function draft_describeLack(draft: Spec): string | null {
-    if (draft.name.trim() === '') {
-        return 'a name';
-    }
-    if (draft.description.trim() === '') {
-        return 'a description';
-    }
-    if (draft.owner.trim() === '') {
-        return 'an owner';
-    }
-    if (draft.email.trim() === '') {
-        return 'an email';
-    }
-    return null;
+export function fields_listLacking(draft: Spec): TextField[] {
+    return REQUIRED_FIELDS.filter((field: TextField): boolean => (draft[field] ?? '').trim() === '');
 }
 
 /**
@@ -170,45 +163,46 @@ function draft_describeLack(draft: Spec): string | null {
  * ```
  */
 export function draft_checkIsWhole(draft: Spec): boolean {
-    return draft_describeLack(draft) === null;
+    return fields_listLacking(draft).length === 0;
 }
 
 /**
  * Say what stands between the person and BUILD.
  *
- * A button that cannot be pressed is not drawn; these words stand in its place.
+ * A button that cannot be pressed is not drawn; these words stand in its
+ * place. They are whole sentences from `copy.ts`, since they are read with
+ * nothing around them to say what they are about.
  *
  * @param state - The screen's state.
- * @returns What is still needed, in a few words, or null when BUILD can be offered.
+ * @returns One sentence saying what to do or what is happening, or null when BUILD can be offered.
  *
  * @example
  * ```ts
- * need_describe(state_create('local')); // 'reading this machine'
+ * need_describe(state_create('local')); // 'Finding out what this computer can build…'
  * ```
  */
 export function need_describe(state: ScreenState): string | null {
     if (state.station === null) {
-        return state.stationError === null ? 'reading this machine' : 'a builder to talk to';
+        return state.stationError === null ? NEED_COPY.reading : NEED_COPY.noBuilder;
     }
     if (!state.station.targets.includes(state.draft.target)) {
-        return 'a target this machine can build';
+        return NEED_COPY.noTarget;
     }
     if (state.build?.state === 'running') {
-        return 'the running build to end';
+        return NEED_COPY.running;
     }
-    const lack: string | null = draft_describeLack(state.draft);
-    if (lack !== null) {
-        return lack;
+    const lacking: TextField[] = fields_listLacking(state.draft);
+    if (lacking.length > 0) {
+        return lack_describe(lacking);
     }
     if (state.planError !== null) {
-        return 'an answer from the builder';
+        return NEED_COPY.noAnswer;
     }
     if (state.planPending || state.plan === null) {
-        return 'the names checked';
+        return NEED_COPY.checking;
     }
     if (!state.plan.valid) {
-        const count: number = state.plan.problems.length;
-        return count === 1 ? '1 problem fixed' : `${String(count)} problems fixed`;
+        return problems_describe(state.plan.problems.length);
     }
     return null;
 }

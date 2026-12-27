@@ -26,18 +26,20 @@ import {
     MORE_WORDS,
     OWNER_HINT,
     PANEL_COPY,
+    REQUIRED_FIELDS,
+    REQUIRED_WORD,
     TARGET_COPY,
     TARGET_LABEL,
-    type TextField,
-    type Topic,
     topic_describe,
-    type TopicCopy,
     VISIBILITY_COPY,
     VISIBILITY_LABEL,
+    type TextField,
+    type Topic,
+    type TopicCopy,
 } from '../copy.ts';
 import { type Owner, type Plan, type PlanAction, type Spec, type Target, VISIBILITIES } from '../models.ts';
 import { packageName_derive } from '../packageName.ts';
-import { draft_checkIsWhole, type ScreenState } from '../screen.ts';
+import { draft_checkIsWhole, fields_listLacking, type ScreenState } from '../screen.ts';
 import { node_create, pill_create, readout_create } from './dom.ts';
 
 /**
@@ -180,19 +182,33 @@ function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: S
 /**
  * Make one row of the form: label, control, and the hint under it.
  *
+ * A box that must be filled says so under its label, in a word and not in a
+ * mark the reader has to decode. The row carries `data-need`: `lacking`
+ * while a required box is empty, `met` once it is filled, so a skin can make
+ * the empty ones stand out and let the filled ones rest.
+ *
  * @param field - The field.
  * @param hint - The line under the control.
  * @param control - The control.
+ * @param lacking - The required boxes still empty.
  * @returns The row.
  */
-function row_create(field: TextField, hint: HTMLElement, control: HTMLElement): HTMLElement {
+function row_create(field: TextField, hint: HTMLElement, control: HTMLElement, lacking: readonly TextField[]): HTMLElement {
+    const required: boolean = REQUIRED_FIELDS.includes(field);
+    if (required) {
+        control.setAttribute('aria-required', 'true');
+    }
     return node_create('div', {
         className: 'field',
+        attributes: required ? { 'data-need': lacking.includes(field) ? 'lacking' : 'met' } : {},
         children: [
             node_create('label', {
                 className: 'field-label chrome',
-                text: FIELD_COPY[field].label,
                 attributes: { for: `field-${field}` },
+                children: [
+                    node_create('span', { text: FIELD_COPY[field].label }),
+                    ...(required ? [node_create('span', { className: 'field-required', text: REQUIRED_WORD })] : []),
+                ],
             }),
             node_create('div', { className: 'field-main', children: [control, hint] }),
         ],
@@ -293,17 +309,18 @@ function targetRow_create(state: ScreenState, handlers: SpecHandlers): HTMLEleme
  * ```
  */
 export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLElement {
+    const lacking: TextField[] = fields_listLacking(state.draft);
     const rows: HTMLElement[] = FIELDS.map((field: TextField): HTMLElement => {
         const value_report = (value: string): void => {
             handlers.field_change(field, value);
         };
         if (field === 'owner') {
             const ownerHint: HTMLElement = hint_create(field, OWNER_HINT[state.draft.target], state, handlers);
-            return row_create(field, ownerHint, ownerControl_create(state, value_report));
+            return row_create(field, ownerHint, ownerControl_create(state, value_report), lacking);
         }
         const held: string = state.draft[field] ?? '';
         const control: HTMLElement = textControl_create(field, held, placeholder_derive(field, state.draft), value_report);
-        return row_create(field, hint_create(field, FIELD_COPY[field].hint, state, handlers), control);
+        return row_create(field, hint_create(field, FIELD_COPY[field].hint, state, handlers), control, lacking);
     });
     const choices: HTMLElement[] = [targetRow_create(state, handlers)];
     if (state.draft.target === 'github') {
