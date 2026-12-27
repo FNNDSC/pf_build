@@ -523,7 +523,7 @@ export class App {
                     }),
                 );
             } else {
-                row.push(node_create('span', { className: 'note', text: `to build: ${need}` }));
+                row.push(node_create('span', { className: 'note', attributes: { role: 'status' }, text: need }));
             }
         } else if (build !== null && build.state === 'running') {
             const running: Step | undefined = build.steps.find((step: Step): boolean => step.state === 'running');

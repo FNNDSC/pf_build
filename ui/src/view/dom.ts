@@ -22,7 +22,7 @@
  *
  * @example
  * ```ts
- * const options: NodeOptions = { className: 'note', text: 'to build: a name' };
+ * const options: NodeOptions = { className: 'note', text: 'Fill in name to build.' };
  * ```
  */
 export interface NodeOptions {

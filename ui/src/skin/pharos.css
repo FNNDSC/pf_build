@@ -267,7 +267,8 @@
     linear-gradient(var(--bracket), var(--bracket)) right bottom / 2px 9px no-repeat;
 }
 
-[data-theme='pharos'] .field-control:focus {
+[data-theme='pharos'] .field-control:focus,
+[data-theme='pharos'] .field[data-need='lacking'] .field-control {
   --bracket: var(--lit);
 }
 

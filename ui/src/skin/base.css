@@ -456,6 +456,26 @@ button {
   text-align: right;
 }
 
+/* A box that must be filled says so under its label, in a word. While the
+ * box is empty the word is as bright as anything on the page and the box's
+ * own rule is lit; once filled, the word rests. Nothing here is amber: amber
+ * is the act, and an empty box is not one. */
+.field-required {
+  display: block;
+  color: var(--ink-dim);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.field[data-need='lacking'] .field-required {
+  color: var(--lit);
+}
+
+.field[data-need='lacking'] .field-control {
+  border-bottom-color: var(--lit);
+}
+
 .field-control {
   width: 100%;
   padding: 6px 2px;
@@ -664,6 +684,7 @@ button {
 }
 
 .actions .note {
+  color: var(--ink);
   font-family: var(--face-label);
   font-size: 1.02rem;
   letter-spacing: var(--label-track);

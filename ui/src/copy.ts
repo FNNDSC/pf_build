@@ -14,6 +14,8 @@
  * - FIELD_COPY, OWNER_HELP: the label and explanation of each typed field.
  * - TARGET_COPY, VISIBILITY_COPY: the same for each choice.
  * - PANEL_COPY: the sentences that stand on the panels.
+ * - REQUIRED_FIELDS, REQUIRED_WORD: which boxes must be filled, and the word that marks them.
+ * - NEED_COPY, lack_describe: what the page says while build cannot be pressed yet.
  * - deck_format: the whole of it as plain text, for a reader to review.
  *
  * Typical usage:
@@ -233,6 +235,83 @@ export interface PanelCopy {
     readonly resultStopped: string;
 }
 
+/** The boxes that must have something in them before a build can be offered, in the form's order. */
+export const REQUIRED_FIELDS: readonly TextField[] = ['name', 'description', 'owner', 'email'];
+
+/** The word that marks a box that must be filled in. */
+export const REQUIRED_WORD: string = 'required';
+
+/**
+ * What the page says, where the build button will be, while it cannot be pressed yet.
+ *
+ * Each is a whole sentence that says what to do or what is happening, so that
+ * it reads by itself beside an empty space where a button was expected.
+ *
+ * @example
+ * ```ts
+ * note.textContent = NEED_COPY.checking;
+ * ```
+ */
+export interface NeedCopy {
+    /** While the page is finding out what this computer can build. */
+    readonly reading: string;
+    /** When no service answers. */
+    readonly noBuilder: string;
+    /** When the place chosen cannot be built to from this computer. */
+    readonly noTarget: string;
+    /** While another build is still going. */
+    readonly running: string;
+    /** When the service did not answer a question about the names. */
+    readonly noAnswer: string;
+    /** While the names are being checked. */
+    readonly checking: string;
+}
+
+/** What the page says while build cannot be pressed yet. */
+export const NEED_COPY: NeedCopy = {
+    reading: 'Finding out what this computer can build…',
+    noBuilder: 'pf_build is not answering, so nothing can be built yet.',
+    noTarget: 'This computer cannot build there. Choose the other place under "where".',
+    running: 'A build is still running. Wait for it to finish.',
+    noAnswer: 'The names could not be checked. The reason is on the panel "what this will do".',
+    checking: 'Checking the names…',
+};
+
+/**
+ * Say which required boxes are still empty, as an instruction.
+ *
+ * @param fields - The empty required boxes, in the form's order. Not empty.
+ * @returns One sentence naming them by their labels.
+ *
+ * @example
+ * ```ts
+ * lack_describe(['name', 'email']); // 'Fill in name and email to build.'
+ * ```
+ */
+export function lack_describe(fields: readonly TextField[]): string {
+    const labels: string[] = fields.map((field: TextField): string => FIELD_COPY[field].label);
+    const last: string = labels.at(-1) ?? '';
+    const listed: string = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${last}` : last;
+    return `Fill in ${listed} to build.`;
+}
+
+/**
+ * Say that the names were checked and something is wrong with them.
+ *
+ * @param count - How many problems were found. At least one.
+ * @returns One sentence that says where the problems are listed.
+ *
+ * @example
+ * ```ts
+ * problems_describe(1); // 'Fix the problem listed under "to fix" to build.'
+ * ```
+ */
+export function problems_describe(count: number): string {
+    return count === 1
+        ? 'Fix the problem listed under "to fix" to build.'
+        : `Fix the ${String(count)} problems listed under "to fix" to build.`;
+}
+
 /** The sentences that stand on the panels. */
 export const PANEL_COPY: PanelCopy = {
     offerEmpty:
@@ -343,5 +422,18 @@ export function deck_format(): string {
     lines.push('When no service answers:', PANEL_COPY.offerNoBuilder, '');
     lines.push('Under the question "build this?", asked before going to github:', PANEL_COPY.questionNote, '');
     lines.push('When a build stopped part way:', PANEL_COPY.resultStopped, '');
+    lines.push('WHERE THE BUILD BUTTON WILL BE, while it cannot be pressed yet');
+    lines.push(`Beside the label of each box that must be filled: ${REQUIRED_WORD}`);
+    lines.push('With required boxes empty:', lack_describe(REQUIRED_FIELDS), lack_describe(['name']));
+    lines.push('With something wrong with the names:', problems_describe(1), problems_describe(2));
+    const waits: readonly string[] = [
+        NEED_COPY.reading,
+        NEED_COPY.noBuilder,
+        NEED_COPY.noTarget,
+        NEED_COPY.running,
+        NEED_COPY.noAnswer,
+        NEED_COPY.checking,
+    ];
+    lines.push(...waits, '');
     return lines.join('\n');
 }

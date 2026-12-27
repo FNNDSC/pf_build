@@ -148,15 +148,17 @@ void test('a local build has no step that touches GitHub', async (): Promise<voi
 void test('BUILD is offered only when nothing is still needed', async (): Promise<void> => {
     const client: Client = client_make({ millis: 0 }, null);
     const state: ScreenState = state_create('github');
-    assert.equal(need_describe(state), 'reading this machine');
+    assert.equal(need_describe(state), 'Finding out what this computer can build…');
     state.station = await client.station_get();
-    assert.equal(need_describe(state), 'a name');
+    assert.equal(need_describe(state), 'Fill in name, description, owner and email to build.');
+    state.draft = { ...SPEC, name: '' };
+    assert.equal(need_describe(state), 'Fill in name to build.');
     state.draft = { ...SPEC };
-    assert.equal(need_describe(state), 'the names checked');
+    assert.equal(need_describe(state), 'Checking the names…');
     state.plan = await client.plan_request({ ...SPEC, email: 'nobody' });
-    assert.equal(need_describe(state), '1 problem fixed');
+    assert.equal(need_describe(state), 'Fix the problem listed under "to fix" to build.');
     state.plan = await client.plan_request(SPEC);
     assert.equal(need_describe(state), null);
     state.station = { ...state.station, targets: ['local'] };
-    assert.equal(need_describe(state), 'a target this machine can build');
+    assert.equal(need_describe(state), 'This computer cannot build there. Choose the other place under "where".');
 });
