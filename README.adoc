@@ -1,35 +1,53 @@
 = pf_build: a plugin factory, kept as a reference
 
-Starting a new https://chrisproject.org[ChRIS] plugin means making a repository from a template, cloning it, running the template's bootstrap with the right names, fixing up the lint, committing and pushing. None of it is hard and all of it is easy to get slightly wrong, and it stands between a researcher and the first line of their own code. `pf_build` turns it into one screen: fill in a name and a sentence, see exactly what will be made, press build, and get a working plugin repository back.
+https://chrisproject.org[ChRIS] is an open-source platform, used in hospitals and research labs, for running analysis programs on medical data such as brain scans. Each program is a _plugin_: a small command-line tool, packaged so that ChRIS can run it, that reads files from one folder and writes results to another.
 
-image::docs/images/pharos-spec.png[The pf_build screen: a form on the left, what building it will do on the right]
+Starting a new plugin involves a string of chores before any real work. You copy a ready-made starter project (the _template_), download the copy, run a script that renames everything in it to your plugin's name, tidy the code so the automatic checks pass, and upload the result. None of it is hard and all of it is easy to get slightly wrong, and it stands between a researcher and the first line of their own code. `pf_build` turns it into one page in your web browser: type a name and a sentence, see exactly what will be made, press build, and get a working plugin project back.
+
+image::docs/images/pharos-spec.png[The pf_build page: a form on the left, what building it will do on the right]
 
 [IMPORTANT]
 ====
-*This is a reference and a design sandbox, not the supported way to start a plugin.* The supported way is `keel`, being built in https://github.com/HARBOR-Medical-AI/ChRIS-mise[mise] (https://github.com/HARBOR-Medical-AI/ChRIS-mise/issues/1699[issue 1699]): one engine with a command line, a place in a developer's berth and a screen in ARGUS. Until `keel` exists, use the https://github.com/FNNDSC/python-chrisapp-template[template] directly, or run this on your own machine.
+*Should you use it?* If you have a Linux or Mac computer of your own and want to start a plugin today, yes: it works, and what it makes is the same project you would get by hand.
 
-`pf_build` is kept because it is the smallest complete example of two things: a web service standing in front of the template's `bootstrap.py`, and the PHAROS look on a screen that is not ARGUS. It runs on your machine, as you, and is not meant to be hosted for anyone else.
+It is called a reference because no new features are planned for it. A tool named `keel` is planned to take over this job and is not built yet (https://github.com/HARBOR-Medical-AI/ChRIS-mise/issues/1699[the plan]). If you are on a computer you share with other people, do not run `pf_build` there (see <<limits>>); use the https://github.com/FNNDSC/python-chrisapp-template[template] directly, following its own instructions.
 ====
 
 == What it does
 
-You give it a name, a title, a sentence of description, an owner and an email. It shows the plan before anything happens: the names as the template resolves them, where the result will live, and every file the bootstrap will move, rewrite or remove. Then, at your word, it runs these steps and shows each one's log as it goes:
+You give it five things: a name for the plugin, a short title, one sentence saying what it does, the GitHub account it will belong to (your GitHub username, or an organisation you are a member of), and an email address. Before anything happens it shows you the plan: the names it will use, where the result will be put, and every file in the starter project that will be renamed, rewritten or removed. Nothing is made until you press build. Then it runs these steps and shows the output of each as it goes:
 
-. Check the names against the template, and that the destination is free.
-. Create the repository on GitHub from https://github.com/FNNDSC/python-chrisapp-template[FNNDSC/python-chrisapp-template].
-. Clone it.
-. Run the template's `bootstrap.py`.
-. Sync the new project's environment and apply its lint fixes, so its first CI run is green.
-. Commit.
-. Push.
+. Check that the names can be used and that nothing with that name already exists.
+. Make a new repository on GitHub, copied from the template. (A _repository_ is a project's folder of files together with its history of changes; https://github.com[GitHub] is a website that stores them.)
+. Download that repository to your computer.
+. Run the template's renaming script, `bootstrap.py`, which turns the starter project into yours.
+. Install what the new project needs, and tidy its code so that it passes its own style checks.
+. Record the result as the project's first change of your own.
+. Upload it to GitHub.
 
-There are two targets. *github* does all seven under your own GitHub identity. *this machine* skips the two that touch GitHub: it makes the same plugin in a directory with one commit in it, and you add a remote when you are ready.
+You choose one of two places to build. *github* does all seven steps, using your own GitHub account. *this machine* leaves out steps 2 and 7, so nothing is made on GitHub: it downloads the template itself in step 3, and you get the same plugin in a folder on your computer, which you can put on GitHub yourself later.
 
-If a step fails, the build stops there, says what now exists, and deletes nothing. To try again under the same name you first remove what it left: the directory, and on the github target the repository, which is created early and is yours to delete. The image is never built here: the generated repository's own CI builds it, tests inside it and publishes it.
+What you get back is a small plugin that already runs, with a set of tests that check it. It is an example that counts words in text files, under your plugin's name. When the build finishes, the page shows where the project is and the commands to try it. The project's own README, which the build writes for you, says which file to replace with your work, how to run and test the plugin, and how to release it to ChRIS.
 
+If a step fails, the build stops there, tells you what now exists, and deletes nothing. To try again under the same name, first delete what it left behind: the folder on your computer and, if you chose *github*, the repository on GitHub, which is made in step 2 and which only you can delete.
+
+ChRIS runs a plugin from a _container image_: a sealed bundle of the program and everything it needs. `pf_build` does not make that bundle on your computer. The new repository carries instructions that GitHub follows by itself each time you upload a change: it runs the tests, builds the image and stores it on GitHub, ready for ChRIS.
+
+[[run]]
 == Run it
 
-You need `git`, Python 3.11 or later, a recent https://docs.astral.sh/uv/[uv] (0.13 is known to work; 0.5 cannot read the template's lockfile, and `pf_build` will say so), and Node 22 or later for the screen. For the github target you also need a GitHub credential: either `GH_TOKEN` in the environment, or the https://cli.github.com[GitHub CLI] logged in (`gh auth login`). Without one, only the *this machine* target is offered.
+`pf_build` is written for Linux and macOS, and has been tried on Linux only. Run it only on a computer that is yours alone: it has no login of its own, so anyone else logged in to the same computer could use it to make repositories as you (more under <<limits>>).
+
+You need four programs installed. Each link says how to install it:
+
+* https://git-scm.com[`git`], which keeps a project's history of changes.
+* https://www.python.org[Python] 3.11 or later. `pf_build` itself is written in Python.
+* A recent https://docs.astral.sh/uv/[`uv`], a tool that installs Python packages. Version 0.13 is known to work; `uv --version` prints yours. Version 0.5 is too old to read the template's list of packages, and `pf_build` will tell you so.
+* https://nodejs.org[Node.js] 22 or later, which is needed once, to prepare the web page. Its installer also gives you `npm`, used below.
+
+To build on GitHub, `pf_build` must also be able to act as you there. The simplest way is to install the https://cli.github.com[GitHub command-line tool] and run `gh auth login` once; it asks a few questions and opens GitHub in your browser to confirm. (If you already keep a GitHub access token, a kind of password for programs, in a setting named `GH_TOKEN`, that works too.) Without either, `pf_build` still runs and offers only *this machine*.
+
+Then, in a terminal, run these lines one at a time. They download `pf_build`, install it in a folder of its own inside the download, prepare the web page, and start it:
 
 ----
 git clone https://github.com/FNNDSC/pf_build.git
@@ -43,11 +61,18 @@ cd ui && npm install && npm run build && cd ..
 .venv/bin/pf_build
 ----
 
-Then open http://127.0.0.1:8000. Built apps land under `~/pf_build`; set `PF_BUILD_WORK_DIR` to put them elsewhere.
+The last line starts `pf_build` and leaves it running. Open http://127.0.0.1:8000 in a web browser on the same computer (`127.0.0.1` is the address every computer has for itself). Stop `pf_build` with Ctrl-C. To start it again another day, go back into the downloaded folder and run the last line alone.
 
-== Try the screen with nothing behind it
+Plugins you build are put in a folder named `pf_build` in your home folder. If that is where you downloaded `pf_build` itself, choose another place for them by starting it like this instead:
 
-The screen can run on a simulated builder that makes nothing, which is how its look is worked on:
+----
+PF_BUILD_WORK_DIR=~/my-plugins .venv/bin/pf_build
+----
+
+[[try]]
+== Try the page without building anything
+
+This section is for the curious, and for people changing how the page looks. The page can run by itself, against a pretend builder that goes through the motions and makes nothing. It needs only Node.js:
 
 ----
 cd ui
@@ -55,26 +80,42 @@ npm install
 npm run dev
 ----
 
-Open http://127.0.0.1:5173/?client=simulated. Add `&scene=ask`, `running`, `done` or `failed` to land on a state directly. In development and staging builds the head carries a skin toggle between PHAROS, the house look, and `lcars-sketch`, a sketch of the LCARS idiom it is being judged against (drawn from memory; it is not the ARGUS frame, which lives in mise); a production build carries PHAROS only.
+Open http://127.0.0.1:5173/?client=simulated. To jump straight to one stage, add `&scene=ask` (the question asked before a build), `&scene=running`, `&scene=done` or `&scene=failed` to the address.
 
+== Why it is kept, and names you may run into
+
+`pf_build` was first written in 2024 and rebuilt in 2026. Its job is moving into a larger toolkit, so it is no longer where new work on plugin-making happens. It is kept for two reasons: it is the smallest complete example of a web page driving the template's renaming script, and it is a small, real page on which a new visual style can be tried before it is used elsewhere. You can use `pf_build` without knowing any of the names below. They are explained because they appear in this repository's files, and two of them on the page itself.
+
+[horizontal]
+mise:: The toolkit that `pf_build`'s job is moving into: https://github.com/HARBOR-Medical-AI/ChRIS-mise[a collection of tools] for working with ChRIS from a terminal and from a web browser.
+ARGUS:: The web dashboard in mise: the page people use to browse data and run analyses in ChRIS.
+keel:: The planned tool in mise that will start a new plugin, from a terminal or from ARGUS. It will replace `pf_build`.
+PHAROS:: The name of the visual style `pf_build`'s page is drawn in: its colours, its lettering and its layout rules. It is being designed for ARGUS, and `pf_build` is where it is tried first. The name is the ancient lighthouse of Alexandria, and the style borrows from sea charts: ruled lines, graded blues, and one small star, which is how a chart marks a light.
+LCARS:: The style of the computer displays in the _Star Trek_ television series: black screens with rounded blocks of orange. ARGUS is drawn in a style of that family today, and PHAROS is meant to replace it.
+`lcars-sketch`:: A second look for `pf_build`'s page, drawn roughly in the LCARS manner so that PHAROS can be judged beside it. It is a sketch from memory and is not ARGUS's actual design. A button at the top right of the page switches between the two looks. The button appears only when the page is started as in <<try>>; the page you get from <<run>> has PHAROS alone.
+FNNDSC:: The Fetal-Neonatal Neuroimaging and Developmental Science Center at Boston Children's Hospital, where ChRIS and `pf_build` are developed.
+
+[[limits]]
 == What it will not do
 
-* It does not authenticate anyone. It listens on `127.0.0.1` and refuses requests from pages on other sites, but it cannot tell one person on the machine from another: anyone logged in to the same computer can ask it to build, as you. Run it only on a machine that is yours alone, and never put it on a network.
-* It never holds a token of its own, never returns one, and never writes one to disk. It acts with the credential already on your machine.
-* It does not delete repositories, on failure or otherwise.
-* It does not track the template. When the template's bootstrap changes its contract, this breaks until someone updates it. The contract it was last checked against is in link:docs/architecture.adoc[the architecture note].
+* It does not ask who you are. It answers only web browsers on the same computer, and it refuses any other website that tries to use it through your browser. But it cannot tell one person on the computer from another: anyone logged in to the same computer can ask it to build, as you. So a shared lab computer or server is ruled out. Started as shown above, it cannot be reached from other computers; do not change the address it listens on to make it so.
+* It never keeps your GitHub access token, never shows it, and never writes it to a file. It borrows the login already on your computer each time it needs it.
+* It never deletes a repository, whether a build fails or not.
+* It does not follow the template as the template changes. It depends on the exact options that the template's renaming script accepts; when those change, `pf_build` stops working until someone updates it. The version it was last checked against is recorded in link:docs/architecture.adoc[the architecture note].
 
 == More
 
+These are written for people working on `pf_build` itself and assume more background than this page.
+
 * link:docs/purpose.adoc[Purpose]: the problem and who it is for.
-* link:docs/architecture.adoc[Architecture]: the service, the screen, the contract with the template, and the HTTP API.
+* link:docs/architecture.adoc[Architecture]: how the parts fit together, what `pf_build` expects of the template, and how other programs can talk to it.
 * link:docs/copy.adoc[The words on the screen]: who the explanations are written for, the shape each must have, and how they are tested on a reader.
-* link:docs/history.adoc[History]: the 2024 original, why it was rebuilt, and why its successor lives in mise.
+* link:docs/history.adoc[History]: the 2024 original, why it was rebuilt, why its successor lives in mise, and how PHAROS came to look as it does.
 
 == License
 
-MIT. The fonts under `ui/src/skin/fonts` are under the SIL Open Font License; their licences sit beside them.
+`pf_build` is under the MIT licence, which lets you use, copy and change it freely. The typefaces in `ui/src/skin/fonts` are under the SIL Open Font License; each one's licence sits beside it.
 
 == Acknowledgements
 
-Developed at the FNNDSC, Boston Children's Hospital. It leans entirely on the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template], first written by Jennings Zhang.
+Developed at the FNNDSC, Boston Children's Hospital. It depends entirely on the https://github.com/FNNDSC/python-chrisapp-template[ChRIS plugin template], first written by Jennings Zhang.
