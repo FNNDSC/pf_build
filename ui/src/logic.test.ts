@@ -14,6 +14,8 @@ import { packageName_checkIsUsable, packageName_derive } from './packageName.ts'
 import {
     build_sign,
     elapsed_format,
+    field_measure,
+    fields_listLong,
     need_describe,
     pulse_read,
     runNote_format,
@@ -195,5 +197,22 @@ void test('a running step breathes while heard from, and goes quiet after three 
     assert.equal(runNote_format(running, 'stale', startedAt, startedAt + 185_000), 'last heard · 3:05 ago');
     assert.equal(waiting_describe(running), running.log[0]?.text);
     assert.equal(waiting_describe({ ...running, log: [] }), 'This step has not said what it is doing yet.');
+});
+
+void test('a box over its limit is counted, named, and stands between the person and build', async (): Promise<void> => {
+    const state: ScreenState = state_create('local');
+    state.station = await client_make({ millis: 0 }, null).station_get();
+    state.draft = { ...SPEC, target: 'local', description: 'd'.repeat(350), title: null };
+    assert.deepEqual(fields_listLong(state.draft), []);
+    assert.deepEqual(field_measure('description', state.draft), { field: 'description', length: 350, limit: 350 });
+    assert.equal(field_measure('name', state.draft), null);
+    assert.equal(need_describe(state), 'Checking the names…');
+
+    state.draft = { ...state.draft, description: 'd'.repeat(351) };
+    assert.equal(need_describe(state), 'Shorten description by 1 character to build. It may hold 350.');
+    state.draft = { ...state.draft, description: 'short', title: 't'.repeat(92) };
+    assert.equal(need_describe(state), 'Shorten title by 12 characters to build. It may hold 80.');
+    // One code point is one character, as the template counts it.
+    assert.equal(field_measure('title', { ...state.draft, title: '🧠🧠' })?.length, 2);
 });
 

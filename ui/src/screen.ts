@@ -12,6 +12,7 @@
  * - seats_list: the views that exist now.
  * - need_describe: what stands between the person and BUILD.
  * - step_choose: the step whose log is shown.
+ * - field_measure, fields_listLong: how full a box with a limit is, and which are over.
  * - elapsed_format: a duration as m:ss.
  * - pulse_read: whether a running step is still being heard from.
  * - build_sign: a build's news, as text that changes when it does.
@@ -29,7 +30,17 @@
  * @module
  */
 
-import { lack_describe, NEED_COPY, problems_describe, REQUIRED_FIELDS, RUN_WORDS, type TextField, type Topic } from './copy.ts';
+import {
+    FIELD_LIMITS,
+    lack_describe,
+    long_describe,
+    NEED_COPY,
+    problems_describe,
+    REQUIRED_FIELDS,
+    RUN_WORDS,
+    type TextField,
+    type Topic,
+} from './copy.ts';
 import type { Build, LogLine, Plan, Spec, Station, Step, Target } from './models.ts';
 
 /** The views the gutter can seat. */
@@ -162,6 +173,66 @@ export function fields_listLacking(draft: Spec): TextField[] {
 }
 
 /**
+ * How full one box with a limit is.
+ *
+ * @example
+ * ```ts
+ * const measure: Measure = { field: 'description', length: 84, limit: 350 };
+ * ```
+ */
+export interface Measure {
+    /** The box. */
+    readonly field: TextField;
+    /** How many characters it holds, counted as the template counts them. */
+    readonly length: number;
+    /** The most it may hold. */
+    readonly limit: number;
+}
+
+/**
+ * Measure one box against its limit.
+ *
+ * Characters are counted as Python counts them, one per code point, since the
+ * template that judges the limit is written in Python. A letter outside the
+ * basic plane is then one character here and there, not two.
+ *
+ * @param field - The box.
+ * @param draft - What the person has asked for so far.
+ * @returns The measure, or null for a box with no limit.
+ *
+ * @example
+ * ```ts
+ * field_measure('description', draft); // { field: 'description', length: 84, limit: 350 }
+ * field_measure('name', draft); // null
+ * ```
+ */
+export function field_measure(field: TextField, draft: Spec): Measure | null {
+    const limit: number | undefined = FIELD_LIMITS[field];
+    if (limit === undefined) {
+        return null;
+    }
+    return { field, length: Array.from(draft[field] ?? '').length, limit };
+}
+
+/**
+ * List the boxes that hold more than they may.
+ *
+ * @param draft - What the person has asked for so far.
+ * @returns A measure for each box over its limit, in the form's order. Empty when none is.
+ *
+ * @example
+ * ```ts
+ * fields_listLong(state_create('local').draft); // []
+ * ```
+ */
+export function fields_listLong(draft: Spec): Measure[] {
+    const fields: readonly TextField[] = ['title', 'description'];
+    return fields
+        .map((field: TextField): Measure | null => field_measure(field, draft))
+        .filter((measure: Measure | null): measure is Measure => measure !== null && measure.length > measure.limit);
+}
+
+/**
  * Say whether the draft is whole enough to ask the builder about.
  *
  * @param draft - What the person has asked for so far.
@@ -204,6 +275,10 @@ export function need_describe(state: ScreenState): string | null {
     const lacking: TextField[] = fields_listLacking(state.draft);
     if (lacking.length > 0) {
         return lack_describe(lacking);
+    }
+    const long: Measure | undefined = fields_listLong(state.draft)[0];
+    if (long !== undefined) {
+        return long_describe(long.field, long.length, long.limit);
     }
     if (state.planError !== null) {
         return NEED_COPY.noAnswer;
