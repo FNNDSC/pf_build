@@ -12,7 +12,7 @@
  *
  * Typical usage:
  * ```ts
- * section.replaceChildren(progress_create(build, step, Date.now()));
+ * section.replaceChildren(progress_create(build, step, Date.now(), heardAt));
  * ```
  *
  * Dependencies: the DOM; `dom.ts`, `screen.ts`, `models.ts`.
@@ -20,9 +20,9 @@
  * @module
  */
 
-import { PANEL_COPY } from '../copy.ts';
+import { PANEL_COPY, RUN_WORDS } from '../copy.ts';
 import type { Build, LogLine, Result, Step } from '../models.ts';
-import { elapsed_format } from '../screen.ts';
+import { elapsed_format, type Pulse, pulse_read, runNote_format, waiting_describe } from '../screen.ts';
 import { node_create, readout_create } from './dom.ts';
 
 /** How many characters of a commit's hash are shown. */
@@ -76,19 +76,36 @@ function log_create(step: Step): HTMLElement {
 }
 
 /**
+ * Make the readout of a step's state: its word, or, while it runs, its clock.
+ *
+ * @param step - The step.
+ * @param now - The present, in milliseconds since the epoch.
+ * @param heardAt - When the build last said anything new, in the same measure.
+ * @returns The readout.
+ */
+function stepReadout_create(step: Step, now: number, heardAt: number): HTMLElement {
+    if (step.state !== 'running') {
+        return readout_create('step', step.state, STATE_TONES[step.state]);
+    }
+    const pulse: Pulse = pulse_read(heardAt, now);
+    return readout_create('step', runNote_format(step, pulse, heardAt, now), pulse === 'stale' ? 'stale' : 'busy');
+}
+
+/**
  * Make the progress view for one step of a build.
  *
  * @param build - The build on stage.
  * @param step - The step whose log is shown, or null for a build with none.
  * @param now - The present, in milliseconds since the epoch, for running clocks.
+ * @param heardAt - When the build last said anything new, in the same measure.
  * @returns The panel.
  *
  * @example
  * ```ts
- * section.replaceChildren(progress_create(build, step_choose(build, null), Date.now()));
+ * section.replaceChildren(progress_create(build, step_choose(build, null), Date.now(), heardAt));
  * ```
  */
-export function progress_create(build: Build, step: Step | null, now: number): HTMLElement {
+export function progress_create(build: Build, step: Step | null, now: number, heardAt: number): HTMLElement {
     const children: HTMLElement[] = [
         node_create('h2', { className: 'panel-title chrome', text: step === null ? 'progress' : step.title }),
     ];
@@ -97,16 +114,24 @@ export function progress_create(build: Build, step: Step | null, now: number): H
             node_create('div', {
                 className: 'readouts',
                 children: [
-                    readout_create('step', step.state, STATE_TONES[step.state]),
+                    stepReadout_create(step, now, heardAt),
                     readout_create('took', elapsed_format(step.startedAt, step.endedAt, now) || 'not started', 'plain'),
                     readout_create('build', `${build.state} · ${elapsed_format(build.startedAt, build.endedAt, now)}`, 'plain'),
                 ],
             }),
         );
         if (step.state === 'running') {
-            children.push(node_create('div', { className: 'running-bar', attributes: { role: 'progressbar', 'aria-label': step.title } }));
+            const pulse: Pulse = pulse_read(heardAt, now);
+            children.push(
+                node_create('div', {
+                    className: 'running-bar',
+                    attributes: { role: 'progressbar', 'aria-label': step.title, 'data-alive': pulse },
+                }),
+                ...sentences_create(RUN_WORDS.waitingOn, [waiting_describe(step)], 'plain'),
+            );
+        } else {
+            children.push(...sentences_create('it said', step.message === '' ? [] : [step.message], STATE_TONES[step.state]));
         }
-        children.push(...sentences_create('it said', step.message === '' ? [] : [step.message], STATE_TONES[step.state]));
         children.push(log_create(step));
     }
     children.push(...sentences_create('what stands now', build.stands, 'plain'));

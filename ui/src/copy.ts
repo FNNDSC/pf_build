@@ -437,3 +437,33 @@ export function deck_format(): string {
     lines.push(...waits, '');
     return lines.join('\n');
 }
+
+/**
+ * The words a step under way wears.
+ *
+ * @example
+ * ```ts
+ * const note: string = `${RUN_WORDS.running} · 0:12`;
+ * ```
+ */
+export interface RunWords {
+    /** Before the clock of a step that is being heard from. */
+    readonly running: string;
+    /** Before the age of the last news, on a step gone quiet. */
+    readonly lastHeard: string;
+    /** After that age. */
+    readonly ago: string;
+    /** Over the line that says what a running step waits on. */
+    readonly waitingOn: string;
+    /** What a running step waits on when it has logged no command yet. */
+    readonly waitingQuiet: string;
+}
+
+/** The words a step under way wears. */
+export const RUN_WORDS: RunWords = {
+    running: 'running',
+    lastHeard: 'last heard',
+    ago: 'ago',
+    waitingOn: 'waiting on',
+    waitingQuiet: 'This step has not said what it is doing yet.',
+};

@@ -13,6 +13,10 @@
  * - need_describe: what stands between the person and BUILD.
  * - step_choose: the step whose log is shown.
  * - elapsed_format: a duration as m:ss.
+ * - pulse_read: whether a running step is still being heard from.
+ * - build_sign: a build's news, as text that changes when it does.
+ * - runNote_format: the words a running step wears on the strip.
+ * - waiting_describe: what a running step waits on.
  *
  * Typical usage:
  * ```ts
@@ -25,8 +29,8 @@
  * @module
  */
 
-import { lack_describe, NEED_COPY, problems_describe, REQUIRED_FIELDS, type TextField, type Topic } from './copy.ts';
-import type { Build, Plan, Spec, Station, Step, Target } from './models.ts';
+import { lack_describe, NEED_COPY, problems_describe, REQUIRED_FIELDS, RUN_WORDS, type TextField, type Topic } from './copy.ts';
+import type { Build, LogLine, Plan, Spec, Station, Step, Target } from './models.ts';
 
 /** The views the gutter can seat. */
 export const SEATS = ['spec', 'progress', 'result'] as const;
@@ -39,6 +43,12 @@ const MILLIS_PER_SECOND: number = 1000;
 
 /** Seconds in a minute. */
 const SECONDS_PER_MINUTE: number = 60;
+
+/** How long a running step may say nothing before it is drawn as gone quiet. */
+export const STALE_MILLIS: number = 180_000;
+
+/** How a step under way is drawn: heard from lately, or gone quiet. */
+export type Pulse = 'breathing' | 'stale';
 
 /**
  * Everything the views draw from.
@@ -254,4 +264,82 @@ export function elapsed_format(startedAt: string | null, endedAt: string | null,
     const seconds: number = Math.max(0, Math.floor((end - Date.parse(startedAt)) / MILLIS_PER_SECOND));
     const minutes: number = Math.floor(seconds / SECONDS_PER_MINUTE);
     return `${String(minutes)}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}`;
+}
+
+/**
+ * Say whether a running step is still being heard from.
+ *
+ * @param heardAt - When the build last said anything new, in milliseconds since the epoch.
+ * @param now - The present, in the same measure.
+ * @returns `breathing` while the news is fresh, `stale` once it is not.
+ *
+ * @example
+ * ```ts
+ * pulse_read(0, 60_000); // 'breathing'
+ * pulse_read(0, 180_000); // 'stale'
+ * ```
+ */
+export function pulse_read(heardAt: number, now: number): Pulse {
+    return now - heardAt >= STALE_MILLIS ? 'stale' : 'breathing';
+}
+
+/**
+ * Reduce a build to text that changes whenever the build says something new.
+ *
+ * A step that starts, ends or logs a line changes it; the passing of time
+ * alone does not. Two readings with the same text mean nothing was heard
+ * between them.
+ *
+ * @param build - The build as just read.
+ * @returns The text.
+ *
+ * @example
+ * ```ts
+ * const heard: boolean = build_sign(before) !== build_sign(after);
+ * ```
+ */
+export function build_sign(build: Build): string {
+    const steps: string[] = build.steps.map((step: Step): string => `${step.key}:${step.state}:${String(step.log.length)}`);
+    return `${build.state}|${steps.join('|')}`;
+}
+
+/**
+ * Word what a running step wears on the strip: its clock, or how long ago it was last heard.
+ *
+ * @param step - The running step.
+ * @param pulse - Whether it is still being heard from.
+ * @param heardAt - When the build last said anything new, in milliseconds since the epoch.
+ * @param now - The present, in the same measure.
+ * @returns The words.
+ *
+ * @example
+ * ```ts
+ * runNote_format(step, 'breathing', heardAt, Date.now()); // 'running · 0:12'
+ * runNote_format(step, 'stale', heardAt, Date.now()); // 'last heard · 3:05 ago'
+ * ```
+ */
+export function runNote_format(step: Step, pulse: Pulse, heardAt: number, now: number): string {
+    if (pulse === 'stale') {
+        const age: string = elapsed_format(new Date(heardAt).toISOString(), null, now);
+        return `${RUN_WORDS.lastHeard} · ${age} ${RUN_WORDS.ago}`;
+    }
+    return `${RUN_WORDS.running} · ${elapsed_format(step.startedAt, null, now)}`;
+}
+
+/**
+ * Say what a running step waits on: the last command it logged.
+ *
+ * @param step - The running step.
+ * @returns The command in the step's own words, or a sentence saying none was logged yet.
+ *
+ * @example
+ * ```ts
+ * waiting_describe(step); // 'uv sync'
+ * ```
+ */
+export function waiting_describe(step: Step): string {
+    const commands: string[] = step.log
+        .filter((line: LogLine): boolean => line.kind === 'command')
+        .map((line: LogLine): string => line.text);
+    return commands.at(-1) ?? RUN_WORDS.waitingQuiet;
 }
