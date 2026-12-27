@@ -91,4 +91,4 @@ The look is a skin: `skin/base.css` lays the frame out by role and names no them
 cd ui && npm run check
 ----
 
-The Python tests use a fake command runner and a fake GitHub, so they make nothing. The step that creates a repository on GitHub and the push that follows have been exercised only against those fakes and a local bare repository.
+The Python tests use a fake command runner and a fake GitHub, so they make nothing. The step that creates a repository on GitHub and the push that follows have also been run once against GitHub itself, on 2026-12-26; link:live-run.adoc[The live run of 2026-12-26] records what was run, how long each step took, and what that run does not show.

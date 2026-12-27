@@ -110,6 +110,7 @@ These are written for people working on `pf_build` itself and assume more backgr
 * link:docs/purpose.adoc[Purpose]: the problem and who it is for.
 * link:docs/architecture.adoc[Architecture]: how the parts fit together, what `pf_build` expects of the template, and how other programs can talk to it.
 * link:docs/copy.adoc[The words on the screen]: who the explanations are written for, the shape each must have, and how they are tested on a reader.
+* link:docs/live-run.adoc[The live run of 2026-12-26]: the one build made against GitHub itself, with its timings and what it does not show.
 * link:docs/history.adoc[History]: the 2024 original, why it was rebuilt, why its successor lives in mise, and how PHAROS came to look as it does.
 
 == License

@@ -1,0 +1,59 @@
+= The live run of 2026-12-26
+:toc: left
+
+The tests make nothing: they drive the steps against a fake command runner and a fake GitHub. This page records the one time `pf_build` was run against GitHub itself, so that the claim "it works" has a date and numbers behind it.
+
+The repository it made is private and is not named here, nor is the account. A reader cannot open that repository's pages. What is written below was read from the build's own record as the service returned it, and from the workflow runs of the repository it made, on the day.
+
+== What was run
+
+[cols="1,3"]
+|===
+|When |2026-12-26, 16:05:37 to 16:06:03 UTC
+|Build |`5a3e7885b3cb`
+|Service code |`pf_build` at commit `ec5910c`
+|Template |`FNNDSC/python-chrisapp-template` at commit `34f84d6b806757451d23c338893da04be4629f3b`
+|Target |GitHub, a private repository under a personal account
+|Credential |the developer's own
+|Machine |Linux, x86_64, 32 cores
+|Asked for |a plugin that inverts the intensity of every image in its input directory
+|===
+
+== The steps
+
+All seven steps ended `done`. Times are from each step's start and end as the service recorded them.
+
+[cols="1,3,>1"]
+|===
+|Step |What it did |Seconds
+
+|check |worked out the names and confirmed none was taken |0.6
+|create |made the repository from the template |7.6
+|clone |cloned it to this machine |1.3
+|bootstrap |ran the template's `bootstrap.py` to rename it |0.5
+|lint |`uv sync`, then `ruff` fix and format |14.1
+|commit |committed the renamed project |0.8
+|push |pushed it |1.3
+|Total | |26.3
+|===
+
+The build's answer carried no token, and none appears in its logs.
+
+== What the new repository then did
+
+The template gives every project it makes a workflow named `ci`. On the repository this run made, that workflow ran four times on the same day and passed each time:
+
+* on the push `pf_build` made, at 16:06 UTC: the untouched new project, linted and tested on Python 3.11 to 3.14;
+* on a pull request opened by dependabot;
+* on the pull request that replaced the template's example with the image inversion;
+* on the merge of that pull request, at 16:38 UTC.
+
+On that last run the job that builds the image built it, ran the tests inside it, ran the installed command, and pushed the image to the GitHub container registry. The step that pushes to Docker Hub was skipped, because the repository holds no Docker Hub secret.
+
+== What this run does not show
+
+* The plugin was not registered with a ChRIS and has never run in one. That step of the workflow needs a release tag and a ChRIS secret; neither was given.
+* The pushed image was not pulled back and run; that it was published rests on the push step having succeeded.
+* The other target, a project made on this machine only, was not timed.
+* One run on one machine is not a measurement of how long a build takes in general.
+* `pf_build` has been run on Linux only.
