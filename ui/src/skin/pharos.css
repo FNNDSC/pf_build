@@ -322,6 +322,38 @@
   background-repeat: no-repeat;
 }
 
+/* PANES. A pane that has been opened (an explanation, the question before a
+ * build) takes the hollow form of the same outline, as the current seat
+ * does. So the cut has two readings and no more: filled, it can be pressed;
+ * hollow, it is what is open now. */
+[data-theme='pharos'] .about,
+[data-theme='pharos'] .question {
+  --edge: var(--action);
+  --cut: 12px;
+  box-shadow: none;
+  background-image:
+    linear-gradient(315deg, var(--ground) 0 var(--cut), var(--edge) var(--cut) calc(var(--cut) + 2px), transparent calc(var(--cut) + 2px)),
+    linear-gradient(var(--edge), var(--edge)), linear-gradient(var(--edge), var(--edge)),
+    linear-gradient(var(--edge), var(--edge)), linear-gradient(var(--edge), var(--edge));
+  background-position:
+    0 0,
+    left top,
+    left bottom,
+    left top,
+    right top;
+  background-size:
+    100% 100%,
+    100% 2px,
+    100% 2px,
+    2px 100%,
+    2px 100%;
+  background-repeat: no-repeat;
+}
+
+[data-theme='pharos'] .question {
+  --edge: var(--attention);
+}
+
 /* The strip the gutter leaves behind is cut at its foot the same way. It is
  * the sea's brightest blue, not amber: amber here is the act alone. */
 [data-theme='pharos'] .tower-rail {
