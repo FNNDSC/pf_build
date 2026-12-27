@@ -24,7 +24,7 @@
  */
 
 /** The skins there are; the first is the house look. */
-export const SKINS = ['pharos', 'lcars'] as const;
+export const SKINS = ['pharos', 'lcars-sketch'] as const;
 
 /** One skin. */
 export type Skin = (typeof SKINS)[number];
@@ -53,7 +53,7 @@ function skin_parse(word: string | null): Skin | null {
  *
  * @example
  * ```ts
- * skin_choose('lcars', null, false); // 'pharos'
+ * skin_choose('lcars-sketch', null, false); // 'pharos'
  * ```
  */
 export function skin_choose(requested: string | null, remembered: string | null, toggleable: boolean): Skin {
@@ -71,7 +71,7 @@ export function skin_choose(requested: string | null, remembered: string | null,
  *
  * @example
  * ```ts
- * skin_cycle('pharos'); // 'lcars'
+ * skin_cycle('pharos'); // 'lcars-sketch'
  * ```
  */
 export function skin_cycle(skin: Skin): Skin {

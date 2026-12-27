@@ -80,7 +80,7 @@ All under `/api/v1`, JSON in lowerCamelCase. FastAPI serves the generated refere
 
 The screen follows the AEGIS rules that govern ARGUS. It shows what stands, offers the act with its consequence, takes one commit, and renders the outcome where the offer was. A control is drawn only when it can be used, and otherwise the row says what is still needed. An act that creates something on GitHub asks first, in place, naming what it will create. A wait shows its progress, and coming back to the address of a build shows that build.
 
-The look is a skin: `skin/base.css` lays the frame out by role and names no theme, and `skin/pharos.css` and `skin/lcars.css` each draw it. The LCARS skin and its font are loaded only in development and staging builds.
+The look is a skin: `skin/base.css` lays the frame out by role and names no theme, and `skin/pharos.css` and `skin/lcars-sketch.css` each draw it. The second is a sketch of the LCARS idiom drawn from memory, for comparison; it is not ARGUS's frame, which lives in mise. The sketch and its font are loaded only in development and staging builds.
 
 == Checks
 

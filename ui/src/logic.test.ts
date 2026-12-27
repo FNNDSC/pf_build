@@ -69,12 +69,12 @@ void test('a duration reads as minutes and seconds', (): void => {
 });
 
 void test('the production build wears the house skin whatever is asked', (): void => {
-    assert.equal(skin_choose('lcars', 'lcars', false), 'pharos');
-    assert.equal(skin_choose('lcars', null, true), 'lcars');
-    assert.equal(skin_choose(null, 'lcars', true), 'lcars');
+    assert.equal(skin_choose('lcars-sketch', 'lcars-sketch', false), 'pharos');
+    assert.equal(skin_choose('lcars-sketch', null, true), 'lcars-sketch');
+    assert.equal(skin_choose(null, 'lcars-sketch', true), 'lcars-sketch');
     assert.equal(skin_choose('nonsense', null, true), 'pharos');
-    assert.equal(skin_cycle('pharos'), 'lcars');
-    assert.equal(skin_cycle('lcars'), 'pharos');
+    assert.equal(skin_cycle('pharos'), 'lcars-sketch');
+    assert.equal(skin_cycle('lcars-sketch'), 'pharos');
 });
 
 void test('the simulated station and plan are shapes the screen knows', async (): Promise<void> => {

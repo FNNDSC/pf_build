@@ -66,7 +66,7 @@ function simulatedClient_make(params: URLSearchParams): Client {
  * @returns When the stylesheet is in the page.
  */
 async function skinsExtra_load(): Promise<void> {
-    await import('./skin/lcars.css');
+    await import('./skin/lcars-sketch.css');
     const faces: readonly string[] = [
         (await import('./skin/fonts/antonio-latin-400-normal.woff2?url')).default,
         (await import('./skin/fonts/antonio-latin-700-normal.woff2?url')).default,
