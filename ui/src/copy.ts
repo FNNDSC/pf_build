@@ -15,6 +15,7 @@
  * - TARGET_COPY, VISIBILITY_COPY: the same for each choice.
  * - PANEL_COPY: the sentences that stand on the panels.
  * - REQUIRED_FIELDS, REQUIRED_WORD: which boxes must be filled, and the word that marks them.
+ * - FIELD_LIMITS, long_describe, count_format: how long a box's words may be, and how the page says so.
  * - NEED_COPY, lack_describe: what the page says while build cannot be pressed yet.
  * - deck_format: the whole of it as plain text, for a reader to review.
  *
@@ -155,7 +156,8 @@ export const FIELD_COPY: Readonly<Record<TextField, FieldCopy>> = {
         more:
             'Type a few plain words that say what the plugin is, for example "Brain volume". This is what ' +
             'people see in ChRIS when they are choosing a plugin to run. You may leave it empty, in which ' +
-            'case the name above is used, and you can change it later by editing the project.',
+            'case the name above is used. It may be up to 80 characters long. You can change it later by ' +
+            'editing the project.',
     },
     package: {
         label: 'package',
@@ -175,8 +177,9 @@ export const FIELD_COPY: Readonly<Record<TextField, FieldCopy>> = {
         hint: 'Say in one sentence what your plugin does, for example "Measure brain volume from a segmentation".',
         more:
             'Type one sentence that says what your plugin does, for example "Measure brain volume from a ' +
-            'segmentation". People see it beside the title wherever the plugin is listed. You can reword it ' +
-            'at any time.',
+            'segmentation". People see it beside the title wherever the plugin is listed. It may be up to ' +
+            '350 characters long, on one line, and may not hold a double quote or a backslash. You can ' +
+            'reword it at any time.',
     },
     owner: {
         label: 'owner',
@@ -293,6 +296,50 @@ export function lack_describe(fields: readonly TextField[]): string {
     const last: string = labels.at(-1) ?? '';
     const listed: string = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${last}` : last;
     return `Fill in ${listed} to build.`;
+}
+
+/**
+ * The most characters each box may hold, for the boxes that have a limit.
+ *
+ * The template's `bootstrap.py` sets these limits and is the judge of them: a
+ * build is refused there whatever this page says. They are restated here so
+ * that the page can count while the person types, before anything is asked.
+ */
+export const FIELD_LIMITS: Readonly<Partial<Record<TextField, number>>> = { title: 80, description: 350 };
+
+/**
+ * Say how much of a box's limit is used.
+ *
+ * @param length - How many characters the box holds.
+ * @param limit - The most it may hold.
+ * @returns The count, as it stands under the box.
+ *
+ * @example
+ * ```ts
+ * count_format(84, 350); // '84 of 350 characters'
+ * ```
+ */
+export function count_format(length: number, limit: number): string {
+    return `${String(length)} of ${String(limit)} characters`;
+}
+
+/**
+ * Say that a box holds more than it may, as an instruction.
+ *
+ * @param field - The box.
+ * @param length - How many characters it holds.
+ * @param limit - The most it may hold.
+ * @returns One sentence naming the box, the limit and how far over it is.
+ *
+ * @example
+ * ```ts
+ * long_describe('description', 362, 350); // 'Shorten description by 12 characters to build. It may hold 350.'
+ * ```
+ */
+export function long_describe(field: TextField, length: number, limit: number): string {
+    const over: number = length - limit;
+    const unit: string = over === 1 ? 'character' : 'characters';
+    return `Shorten ${FIELD_COPY[field].label} by ${String(over)} ${unit} to build. It may hold ${String(limit)}.`;
 }
 
 /**

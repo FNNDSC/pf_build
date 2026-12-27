@@ -21,6 +21,7 @@
  */
 
 import {
+    count_format,
     FIELD_COPY,
     FORM_LEAD,
     MORE_WORDS,
@@ -39,7 +40,7 @@ import {
 } from '../copy.ts';
 import { type Owner, type Plan, type PlanAction, type Spec, type Target, VISIBILITIES } from '../models.ts';
 import { packageName_derive } from '../packageName.ts';
-import { draft_checkIsWhole, fields_listLacking, type ScreenState } from '../screen.ts';
+import { draft_checkIsWhole, field_measure, fields_listLacking, type Measure, type ScreenState } from '../screen.ts';
 import { node_create, pill_create, readout_create } from './dom.ts';
 
 /**
@@ -191,9 +192,16 @@ function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: S
  * @param hint - The line under the control.
  * @param control - The control.
  * @param lacking - The required boxes still empty.
+ * @param measure - How full the box is, for a box with a limit; null for one without.
  * @returns The row.
  */
-function row_create(field: TextField, hint: HTMLElement, control: HTMLElement, lacking: readonly TextField[]): HTMLElement {
+function row_create(
+    field: TextField,
+    hint: HTMLElement,
+    control: HTMLElement,
+    lacking: readonly TextField[],
+    measure: Measure | null,
+): HTMLElement {
     const required: boolean = REQUIRED_FIELDS.includes(field);
     if (required) {
         control.setAttribute('aria-required', 'true');
@@ -210,8 +218,32 @@ function row_create(field: TextField, hint: HTMLElement, control: HTMLElement, l
                     ...(required ? [node_create('span', { className: 'field-required', text: REQUIRED_WORD })] : []),
                 ],
             }),
-            node_create('div', { className: 'field-main', children: [control, hint] }),
+            node_create('div', {
+                className: 'field-main',
+                children: [control, ...(measure === null ? [] : [count_create(measure)]), hint],
+            }),
         ],
+    });
+}
+
+/**
+ * Make the count that stands under a box with a limit.
+ *
+ * It says how many characters are used of how many allowed, and carries
+ * `data-over` once the box holds too many, so a skin can make that plain.
+ *
+ * @param measure - How full the box is.
+ * @returns The count.
+ */
+function count_create(measure: Measure): HTMLElement {
+    return node_create('div', {
+        className: 'field-count',
+        text: count_format(measure.length, measure.limit),
+        attributes: {
+            id: `count-${measure.field}`,
+            'data-over': String(measure.length > measure.limit),
+            'aria-live': 'polite',
+        },
     });
 }
 
@@ -316,11 +348,11 @@ export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLEle
         };
         if (field === 'owner') {
             const ownerHint: HTMLElement = hint_create(field, OWNER_HINT[state.draft.target], state, handlers);
-            return row_create(field, ownerHint, ownerControl_create(state, value_report), lacking);
+            return row_create(field, ownerHint, ownerControl_create(state, value_report), lacking, null);
         }
         const held: string = state.draft[field] ?? '';
         const control: HTMLElement = textControl_create(field, held, placeholder_derive(field, state.draft), value_report);
-        return row_create(field, hint_create(field, FIELD_COPY[field].hint, state, handlers), control, lacking);
+        return row_create(field, hint_create(field, FIELD_COPY[field].hint, state, handlers), control, lacking, field_measure(field, state.draft));
     });
     const choices: HTMLElement[] = [targetRow_create(state, handlers)];
     if (state.draft.target === 'github') {
@@ -352,7 +384,8 @@ export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLEle
 }
 
 /**
- * Refresh the placeholders that follow the name, without rebuilding the form.
+ * Refresh what follows the typing, without rebuilding the form: the
+ * placeholders that follow the name, and the count under each box with a limit.
  *
  * @param form - The form made by `form_create`.
  * @param draft - What has been asked for so far.
@@ -365,6 +398,14 @@ export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLEle
 export function placeholders_refresh(form: HTMLElement, draft: Spec): void {
     for (const field of ['title', 'package'] as const) {
         form.querySelector<HTMLInputElement>(`#field-${field}`)?.setAttribute('placeholder', placeholder_derive(field, draft));
+    }
+    for (const field of ['title', 'description'] as const) {
+        const measure: Measure | null = field_measure(field, draft);
+        const count: HTMLElement | null = form.querySelector<HTMLElement>(`#count-${field}`);
+        if (measure !== null && count !== null) {
+            count.textContent = count_format(measure.length, measure.limit);
+            count.dataset['over'] = String(measure.length > measure.limit);
+        }
     }
 }
 
