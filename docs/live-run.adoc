@@ -72,6 +72,24 @@ This run was made so that there is one a reader can check. The repository is htt
 |Commit it pushed |`4abaa59c289e41da75d4d67773e4add13c45efac`
 |===
 
+The build was not started from the form. Its spec was sent as JSON to the service's own address, `POST /api/v1/builds`, which is the call the form makes when its build button is pressed. From that call to the pushed repository nothing was done by hand. No build made for real has yet been started from the form by a person; the form is exercised by the tests and by simulated builds only.
+
+The spec that was sent:
+
+[cols="1,3"]
+|===
+|name |`pl-pf-build-demo`
+|package |left empty; the service worked out `pf_build_demo`
+|title |pf_build demonstration
+|description |A project made by pf_build to show what a build leaves and that its automation passes
+|owner |`FNNDSC`
+|email |a shared address, not a person's
+|target |GitHub
+|visibility |public
+|===
+
+The whole record of the build, as the service returned it when the build ended, is kept beside this page: link:runs/f3841522fe57.json[runs/f3841522fe57.json]. It holds the spec, each step's start and end, every command a step ran with what the command printed, the sentence the page showed for each step, the final message and the lines offered to run next. The first step's log holds the dry run of the template's script: one line for each file it would remove, rewrite, move or write. One thing in that file was changed before it was committed: paths under the developer's home directory were replaced with `<work dir>` and `<bin>`. Where a command was given the token, the service itself wrote `<token from $PF_BUILD_TOKEN>` in place of the value.
+
 === The steps
 
 All seven steps ended `done`.
@@ -97,7 +115,7 @@ The push `pf_build` made started the workflow run https://github.com/FNNDSC/pl-p
 * The push to Docker Hub succeeded. The organization holds Docker Hub secrets that every repository in it inherits, so the new repository published an image without anyone having set that up for it.
 * The push to the GitHub container registry was refused with `permission_denied: write_package`. The organization already held a package of the same name, and that package did not list the new repository among those allowed to write to it.
 
-An owner of the organization gave the repository write access to the package. The failed job was then run again on 2026-12-28, unchanged, and passed: both pushes succeeded. The step that registers the plugin with ChRIS was skipped, as it is on any push that is not a release tag.
+An owner of the organization gave the repository write access to the package. The failed job was then run again on 2026-12-28, unchanged, and passed: both pushes succeeded. The run's log names what was pushed: `docker.io/fnndsc/pl-pf-build-demo:latest` and `ghcr.io/fnndsc/pl-pf-build-demo:latest`, both with digest `sha256:3351f8e449f14a6899fff4827774c2363cef65a60d7467db5287768f39477f8c`. No other tag was pushed. The step that registers the plugin with ChRIS was skipped, as it is on any push that is not a release tag.
 
 Two other runs on that repository are not `pf_build`'s work. One, titled "Initial commit", is GitHub running the workflow on the template's files as it copied them, before `pf_build` pushed anything; it failed at the same push for the same reason. The other is a pull request opened by dependabot, which passed: https://github.com/FNNDSC/pl-pf-build-demo/actions/runs/52140925752.
 
@@ -131,6 +149,7 @@ Build `6613fb577a7c`, 2026-12-27, 16:53:12 to 16:53:32 UTC. In both targets the 
 == What these runs do not show
 
 * No plugin was registered with a ChRIS and none has run in one. That step of the workflow needs a release tag and a ChRIS secret; no tag was pushed.
+* The lines the build offered to run next in the new clone were not run.
 * No pushed image was pulled back and run; that each was published rests on the push step having succeeded.
 * Three runs on one machine are not a measurement of how long a build takes in general.
 * `pf_build` has been run on Linux only.
