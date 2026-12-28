@@ -30,10 +30,10 @@ There is no login, so the service must not be reachable by anything but the deve
 
 == The contract with the template
 
-Last checked against `FNNDSC/python-chrisapp-template` at commit `34f84d6`.
+Last checked against `FNNDSC/python-chrisapp-template` at commit `2939fac`.
 
 * `python3 bootstrap.py --name … --package … --title … --description … --organization … --email … [--dry-run]`, Python 3.11 or later, standard library only.
-* Exit 0 on success or a dry run; exit 2 with lines starting `bootstrap:` when it refuses the names.
+* Exit 0 on success or a dry run; exit 2 with lines starting `bootstrap:` when it refuses the names, a title over 80 characters, a description over 350, or either holding a double quote, a backslash or a line break.
 * A dry run prints the resolved plugin, command and title, then one line per file it would `remove`, `rewrite`, `move` or `write`.
 * It makes no commit and removes itself. The caller then runs `uv sync --locked --extra dev`, `ruff check --fix .` and `ruff format .`, and commits.
 * The template's `uv.lock` needs a recent uv. The service asks the uv on the machine to read the lockfile (`uv tree --frozen --offline`) while planning, so an old uv is refused before anything is created.
@@ -91,4 +91,4 @@ The look is a skin: `skin/base.css` lays the frame out by role and names no them
 cd ui && npm run check
 ----
 
-The Python tests use a fake command runner and a fake GitHub, so they make nothing. The step that creates a repository on GitHub and the push that follows have also been run once against GitHub itself, on 2026-12-26; link:live-run.adoc[The live run of 2026-12-26] records what was run, how long each step took, and what that run does not show.
+The Python tests use a fake command runner and a fake GitHub, so they make nothing. The step that creates a repository on GitHub and the push that follows have also been run against GitHub itself, on 2026-12-26 and 2026-12-27; link:live-run.adoc[The live runs] records what was run, how long each step took, and what those runs do not show.
