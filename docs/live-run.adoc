@@ -1,11 +1,15 @@
-= The live run of 2026-12-26
+= The live runs
 :toc: left
 
-The tests make nothing: they drive the steps against a fake command runner and a fake GitHub. This page records the one time `pf_build` was run against GitHub itself, so that the claim "it works" has a date and numbers behind it.
+The tests make nothing: they drive the steps against a fake command runner and a fake GitHub. This page records the times `pf_build` was run for real, so that the claim "it works" has dates and numbers behind it. There are two days. On 2026-12-26 it made a private repository, which a reader cannot open. On 2026-12-27 it made a public one, which a reader can, and a project on this machine only.
 
-The repository it made is private and is not named here, nor is the account. A reader cannot open that repository's pages. What is written below was read from the build's own record as the service returned it, and from the workflow runs of the repository it made, on the day.
+What is written below was read from each build's own record as the service returned it, and from the workflow runs of the repositories it made.
 
-== What was run
+== The private run, 2026-12-26
+
+The repository this run made is private and is not named here, nor is the account.
+
+=== What was run
 
 [cols="1,3"]
 |===
@@ -19,7 +23,7 @@ The repository it made is private and is not named here, nor is the account. A r
 |Asked for |a plugin that inverts the intensity of every image in its input directory
 |===
 
-== The steps
+=== The steps
 
 All seven steps ended `done`. Times are from each step's start and end as the service recorded them.
 
@@ -39,7 +43,7 @@ All seven steps ended `done`. Times are from each step's start and end as the se
 
 The build's answer carried no token, and none appears in its logs.
 
-== What the new repository then did
+=== What the new repository then did
 
 The template gives every project it makes a workflow named `ci`. On the repository this run made, that workflow ran four times on the same day and passed each time:
 
@@ -50,10 +54,83 @@ The template gives every project it makes a workflow named `ci`. On the reposito
 
 On that last run the job that builds the image built it, ran the tests inside it, ran the installed command, and pushed the image to the GitHub container registry. The step that pushes to Docker Hub was skipped, because the repository holds no Docker Hub secret.
 
-== What this run does not show
+== The public run, 2026-12-27
 
-* The plugin was not registered with a ChRIS and has never run in one. That step of the workflow needs a release tag and a ChRIS secret; neither was given.
-* The pushed image was not pulled back and run; that it was published rests on the push step having succeeded.
-* The other target, a project made on this machine only, was not timed.
-* One run on one machine is not a measurement of how long a build takes in general.
+This run was made so that there is one a reader can check. The repository is https://github.com/FNNDSC/pl-pf-build-demo. It holds the project exactly as `pf_build` left it: the template's example plugin under a new name, with nothing written by hand.
+
+=== What was run
+
+[cols="1,3"]
+|===
+|When |2026-12-27, 16:53:33 to 16:53:59 UTC
+|Build |`f3841522fe57`
+|Service code |`pf_build` at commit `8a56868`
+|Template |`FNNDSC/python-chrisapp-template` at commit `2939faca18b89b54b2f8d869e22e1d091830e215`
+|Target |GitHub, a public repository under the organization `FNNDSC`
+|Credential |the developer's own
+|Machine |Linux, x86_64, 32 cores
+|Commit it pushed |`4abaa59c289e41da75d4d67773e4add13c45efac`
+|===
+
+=== The steps
+
+All seven steps ended `done`.
+
+[cols="1,3,>1"]
+|===
+|Step |What it did |Seconds
+
+|check |worked out the names and confirmed none was taken |0.7
+|create |made the repository from the template |5.5
+|clone |cloned it to this machine |1.4
+|bootstrap |ran the template's `bootstrap.py` to rename it |0.5
+|lint |`uv sync`, then `ruff` fix and format |15.2
+|commit |committed the renamed project |0.9
+|push |pushed it |1.7
+|Total | |25.9
+|===
+
+=== What the new repository then did
+
+The push `pf_build` made started the workflow run https://github.com/FNNDSC/pl-pf-build-demo/actions/runs/52140856697. Lint and tests passed on Python 3.11 to 3.14. The image job built the image, ran the tests inside it and ran the installed command. Its last step, the push of the image, did not pass the first time, and the reason is worth stating because it was not `pf_build`'s nor the template's:
+
+* The push to Docker Hub succeeded. The organization holds Docker Hub secrets that every repository in it inherits, so the new repository published an image without anyone having set that up for it.
+* The push to the GitHub container registry was refused with `permission_denied: write_package`. The organization already held a package of the same name, and that package did not list the new repository among those allowed to write to it.
+
+An owner of the organization gave the repository write access to the package. The failed job was then run again on 2026-12-28, unchanged, and passed: both pushes succeeded. The step that registers the plugin with ChRIS was skipped, as it is on any push that is not a release tag.
+
+Two other runs on that repository are not `pf_build`'s work. One, titled "Initial commit", is GitHub running the workflow on the template's files as it copied them, before `pf_build` pushed anything; it failed at the same push for the same reason. The other is a pull request opened by dependabot, which passed: https://github.com/FNNDSC/pl-pf-build-demo/actions/runs/52140925752.
+
+=== The first attempt, and what it changed
+
+The first try at this run stopped at the lint step. The description typed into the form was 84 characters long. The template wrote it into the plugin's source on one line, the line came to 104 characters, and `ruff` allows 100. `pf_build` reported the failure and left the half-made repository standing, as it says it does; the repository was deleted by hand.
+
+Two things were changed before the run above was made:
+
+* The template now wraps the description in the source, and refuses a title over 80 characters or a description over 350, or either with a double quote, a backslash or a line break.
+* `pf_build`'s form counts the characters of both boxes against those limits as they are typed, and does not offer the build while either is over.
+
+== The run on this machine only, 2026-12-27
+
+`pf_build` can also make a project that touches no GitHub at all. This is that target, timed once, with the same service code and the same template commit as the public run.
+
+[cols="1,3,>1"]
+|===
+|Step |What it did |Seconds
+
+|check |worked out the names and confirmed the directory was free |1.1
+|clone |copied the template |0.7
+|bootstrap |ran the template's `bootstrap.py` to rename it |0.5
+|lint |`uv sync`, then `ruff` fix and format |16.5
+|commit |committed the renamed project |1.0
+|Total | |19.8
+|===
+
+Build `6613fb577a7c`, 2026-12-27, 16:53:12 to 16:53:32 UTC. In both targets the lint step is most of the time.
+
+== What these runs do not show
+
+* No plugin was registered with a ChRIS and none has run in one. That step of the workflow needs a release tag and a ChRIS secret; no tag was pushed.
+* No pushed image was pulled back and run; that each was published rests on the push step having succeeded.
+* Three runs on one machine are not a measurement of how long a build takes in general.
 * `pf_build` has been run on Linux only.
