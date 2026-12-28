@@ -1,0 +1,625 @@
+{
+  "id": "f3841522fe57",
+  "spec": {
+    "name": "pl-pf-build-demo",
+    "package": null,
+    "title": "pf_build demonstration",
+    "description": "A project made by pf_build to show what a build leaves and that its automation passes",
+    "owner": "FNNDSC",
+    "email": "dev@babymri.org",
+    "target": "github",
+    "visibility": "public"
+  },
+  "state": "done",
+  "steps": [
+    {
+      "key": "check",
+      "title": "Check the names",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:33.138Z",
+      "endedAt": "2026-12-27T16:53:33.800Z",
+      "message": "https://github.com/FNNDSC/pl-pf-build-demo is free; the template is at 2939fac.",
+      "log": [
+        {
+          "kind": "command",
+          "text": "python3 bootstrap.py --name=pl-pf-build-demo '--title=pf_build demonstration' '--description=A project made by pf_build to show what a build leaves and that its automation passes' --organization=FNNDSC --email=dev@babymri.org --dry-run"
+        },
+        {
+          "kind": "out",
+          "text": "plugin   FNNDSC/pl-pf-build-demo"
+        },
+        {
+          "kind": "out",
+          "text": "command  pf_build_demo"
+        },
+        {
+          "kind": "out",
+          "text": "title    pf_build demonstration"
+        },
+        {
+          "kind": "out",
+          "text": ""
+        },
+        {
+          "kind": "out",
+          "text": "remove   README.md"
+        },
+        {
+          "kind": "out",
+          "text": "remove   docs"
+        },
+        {
+          "kind": "out",
+          "text": "remove   .github/workflows/template.yml"
+        },
+        {
+          "kind": "out",
+          "text": "remove   bootstrap.py"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  .github/workflows/ci.yml"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  Dockerfile"
+        },
+        {
+          "kind": "out",
+          "text": "move     README.plugin.md -> README.md"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/__init__.py -> pf_build_demo/__init__.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/__main__.py -> pf_build_demo/__main__.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/counting/__init__.py -> pf_build_demo/counting/__init__.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/counting/words.py -> pf_build_demo/counting/words.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/data/banner.txt -> pf_build_demo/data/banner.txt"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/models.py -> pf_build_demo/models.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/plname.py -> pf_build_demo/pf_build_demo.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/resources.py -> pf_build_demo/resources.py"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  pyproject.toml"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  ruff.toml"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  setup.cfg"
+        },
+        {
+          "kind": "out",
+          "text": "move     tests/test_plname.py -> tests/test_pf_build_demo.py"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  uv.lock"
+        },
+        {
+          "kind": "out",
+          "text": "write    pf_build_demo/data/banner.txt  (a plain box: run with uv for the slanted figlet title)"
+        },
+        {
+          "kind": "out",
+          "text": ""
+        },
+        {
+          "kind": "out",
+          "text": "Dry run: nothing was changed."
+        },
+        {
+          "kind": "command",
+          "text": "uv tree --frozen --offline"
+        },
+        {
+          "kind": "err",
+          "text": "Using CPython 3.14.7 interpreter at: <bin>/python3.14"
+        },
+        {
+          "kind": "out",
+          "text": "plname"
+        },
+        {
+          "kind": "out",
+          "text": "├── chris-plugin v0.4.0"
+        },
+        {
+          "kind": "out",
+          "text": "├── pflog v2.0.0"
+        },
+        {
+          "kind": "out",
+          "text": "│   └── hostlib v1.4.1"
+        },
+        {
+          "kind": "out",
+          "text": "├── chrisapp-kit v1.0.0 (extra: dev)"
+        },
+        {
+          "kind": "out",
+          "text": "├── pytest v9.2.0 (extra: dev)"
+        },
+        {
+          "kind": "out",
+          "text": "│   ├── iniconfig v2.3.1"
+        },
+        {
+          "kind": "out",
+          "text": "│   ├── packaging v26.4"
+        },
+        {
+          "kind": "out",
+          "text": "│   ├── pluggy v1.7.0"
+        },
+        {
+          "kind": "out",
+          "text": "│   └── pygments v2.21.1"
+        },
+        {
+          "kind": "out",
+          "text": "└── ruff v0.17.8 (extra: dev)"
+        },
+        {
+          "kind": "note",
+          "text": "GET /repos/FNNDSC/pl-pf-build-demo (expecting 404)"
+        }
+      ]
+    },
+    {
+      "key": "create",
+      "title": "Create the repository",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:33.800Z",
+      "endedAt": "2026-12-27T16:53:39.327Z",
+      "message": "Created https://github.com/FNNDSC/pl-pf-build-demo.",
+      "log": [
+        {
+          "kind": "note",
+          "text": "POST /repos/FNNDSC/python-chrisapp-template/generate (owner FNNDSC, name pl-pf-build-demo, public)"
+        },
+        {
+          "kind": "note",
+          "text": "GET /repos/FNNDSC/pl-pf-build-demo/contents/bootstrap.py until it is there"
+        }
+      ]
+    },
+    {
+      "key": "clone",
+      "title": "Clone the repository",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:39.327Z",
+      "endedAt": "2026-12-27T16:53:40.748Z",
+      "message": "Cloned to <work dir>/pl-pf-build-demo.",
+      "log": [
+        {
+          "kind": "command",
+          "text": "git -c credential.helper= -c 'credential.helper=<token from $PF_BUILD_TOKEN>' clone https://github.com/FNNDSC/pl-pf-build-demo.git <work dir>/pl-pf-build-demo"
+        },
+        {
+          "kind": "err",
+          "text": "Cloning into '<work dir>/pl-pf-build-demo'..."
+        }
+      ]
+    },
+    {
+      "key": "bootstrap",
+      "title": "Run bootstrap",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:40.748Z",
+      "endedAt": "2026-12-27T16:53:41.267Z",
+      "message": "The template is now pl-pf-build-demo, package pf_build_demo.",
+      "log": [
+        {
+          "kind": "command",
+          "text": "python3 bootstrap.py --name=pl-pf-build-demo '--title=pf_build demonstration' '--description=A project made by pf_build to show what a build leaves and that its automation passes' --organization=FNNDSC --email=dev@babymri.org"
+        },
+        {
+          "kind": "out",
+          "text": "plugin   FNNDSC/pl-pf-build-demo"
+        },
+        {
+          "kind": "out",
+          "text": "command  pf_build_demo"
+        },
+        {
+          "kind": "out",
+          "text": "title    pf_build demonstration"
+        },
+        {
+          "kind": "out",
+          "text": ""
+        },
+        {
+          "kind": "out",
+          "text": "remove   README.md"
+        },
+        {
+          "kind": "out",
+          "text": "remove   docs"
+        },
+        {
+          "kind": "out",
+          "text": "remove   .github/workflows/template.yml"
+        },
+        {
+          "kind": "out",
+          "text": "remove   bootstrap.py"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  .github/workflows/ci.yml"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  Dockerfile"
+        },
+        {
+          "kind": "out",
+          "text": "move     README.plugin.md -> README.md"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/__init__.py -> pf_build_demo/__init__.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/__main__.py -> pf_build_demo/__main__.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/counting/__init__.py -> pf_build_demo/counting/__init__.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/counting/words.py -> pf_build_demo/counting/words.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/data/banner.txt -> pf_build_demo/data/banner.txt"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/models.py -> pf_build_demo/models.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/plname.py -> pf_build_demo/pf_build_demo.py"
+        },
+        {
+          "kind": "out",
+          "text": "move     plname/resources.py -> pf_build_demo/resources.py"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  pyproject.toml"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  ruff.toml"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  setup.cfg"
+        },
+        {
+          "kind": "out",
+          "text": "move     tests/test_plname.py -> tests/test_pf_build_demo.py"
+        },
+        {
+          "kind": "out",
+          "text": "rewrite  uv.lock"
+        },
+        {
+          "kind": "out",
+          "text": "write    pf_build_demo/data/banner.txt  (a plain box: run with uv for the slanted figlet title)"
+        },
+        {
+          "kind": "out",
+          "text": ""
+        },
+        {
+          "kind": "out",
+          "text": "Done. Next:"
+        },
+        {
+          "kind": "out",
+          "text": "  uv sync --extra dev && . .venv/bin/activate"
+        },
+        {
+          "kind": "out",
+          "text": "  ruff check --fix . && ruff format .   # re-sort and re-wrap for the new names"
+        },
+        {
+          "kind": "out",
+          "text": "  pytest && pf_build_demo --help"
+        },
+        {
+          "kind": "out",
+          "text": "Then make it yours: edit pf_build_demo/pf_build_demo.py"
+        },
+        {
+          "kind": "out",
+          "text": "  git add -A && git commit -m \"Bootstrap from python-chrisapp-template\""
+        }
+      ]
+    },
+    {
+      "key": "lint",
+      "title": "Install and lint",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:41.267Z",
+      "endedAt": "2026-12-27T16:53:56.510Z",
+      "message": "Tools installed in .venv; ruff is clean.",
+      "log": [
+        {
+          "kind": "command",
+          "text": "uv sync --locked --extra dev"
+        },
+        {
+          "kind": "err",
+          "text": "Using CPython 3.14.7 interpreter at: <bin>/python3.14"
+        },
+        {
+          "kind": "err",
+          "text": "Creating virtual environment at: .venv"
+        },
+        {
+          "kind": "err",
+          "text": "Resolved 12 packages in 9ms"
+        },
+        {
+          "kind": "err",
+          "text": "   Building chrisapp-kit @ file://<work dir>/pl-pf-build-demo/kit"
+        },
+        {
+          "kind": "err",
+          "text": "   Building pf-build-demo @ file://<work dir>/pl-pf-build-demo"
+        },
+        {
+          "kind": "err",
+          "text": "      Built chrisapp-kit @ file://<work dir>/pl-pf-build-demo/kit"
+        },
+        {
+          "kind": "err",
+          "text": "      Built pf-build-demo @ file://<work dir>/pl-pf-build-demo"
+        },
+        {
+          "kind": "err",
+          "text": "Prepared 2 packages in 8.32s"
+        },
+        {
+          "kind": "err",
+          "text": "Installed 11 packages in 1.63s"
+        },
+        {
+          "kind": "err",
+          "text": " + chris-plugin==0.4.0"
+        },
+        {
+          "kind": "err",
+          "text": " + chrisapp-kit==1.0.0 (from file://<work dir>/pl-pf-build-demo/kit)"
+        },
+        {
+          "kind": "err",
+          "text": " + hostlib==1.4.1"
+        },
+        {
+          "kind": "err",
+          "text": " + iniconfig==2.3.1"
+        },
+        {
+          "kind": "err",
+          "text": " + packaging==26.4"
+        },
+        {
+          "kind": "err",
+          "text": " + pf-build-demo==1.0.0 (from file://<work dir>/pl-pf-build-demo)"
+        },
+        {
+          "kind": "err",
+          "text": " + pflog==2.0.0"
+        },
+        {
+          "kind": "err",
+          "text": " + pluggy==1.7.0"
+        },
+        {
+          "kind": "err",
+          "text": " + pygments==2.21.1"
+        },
+        {
+          "kind": "err",
+          "text": " + pytest==9.2.0"
+        },
+        {
+          "kind": "err",
+          "text": " + ruff==0.17.8"
+        },
+        {
+          "kind": "command",
+          "text": "ruff check --fix ."
+        },
+        {
+          "kind": "out",
+          "text": "All checks passed!"
+        },
+        {
+          "kind": "command",
+          "text": "ruff format ."
+        },
+        {
+          "kind": "out",
+          "text": "11 files left unchanged"
+        }
+      ]
+    },
+    {
+      "key": "commit",
+      "title": "Commit",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:56.510Z",
+      "endedAt": "2026-12-27T16:53:57.382Z",
+      "message": "Committed 4abaa59.",
+      "log": [
+        {
+          "kind": "command",
+          "text": "git add -A"
+        },
+        {
+          "kind": "command",
+          "text": "git commit -m 'Bootstrap from python-chrisapp-template'"
+        },
+        {
+          "kind": "out",
+          "text": "[main 4abaa59] Bootstrap from python-chrisapp-template"
+        },
+        {
+          "kind": "out",
+          "text": " 24 files changed, 108 insertions(+), 2297 deletions(-)"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 .github/workflows/template.yml"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 README.plugin.md"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 bootstrap.py"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 docs/concepts.adoc"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 docs/how-to.adoc"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 docs/troubleshooting.adoc"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 docs/tutorial.adoc"
+        },
+        {
+          "kind": "out",
+          "text": " rename {plname => pf_build_demo}/__init__.py (84%)"
+        },
+        {
+          "kind": "out",
+          "text": " rename {plname => pf_build_demo}/__main__.py (60%)"
+        },
+        {
+          "kind": "out",
+          "text": " rename {plname => pf_build_demo}/counting/__init__.py (76%)"
+        },
+        {
+          "kind": "out",
+          "text": " rename {plname => pf_build_demo}/counting/words.py (98%)"
+        },
+        {
+          "kind": "out",
+          "text": " create mode 100644 pf_build_demo/data/banner.txt"
+        },
+        {
+          "kind": "out",
+          "text": " rename {plname => pf_build_demo}/models.py (96%)"
+        },
+        {
+          "kind": "out",
+          "text": " rename plname/plname.py => pf_build_demo/pf_build_demo.py (95%)"
+        },
+        {
+          "kind": "out",
+          "text": " rename {plname => pf_build_demo}/resources.py (97%)"
+        },
+        {
+          "kind": "out",
+          "text": " delete mode 100644 plname/data/banner.txt"
+        },
+        {
+          "kind": "out",
+          "text": " rename tests/{test_plname.py => test_pf_build_demo.py} (92%)"
+        },
+        {
+          "kind": "command",
+          "text": "git rev-parse HEAD"
+        },
+        {
+          "kind": "out",
+          "text": "4abaa59c289e41da75d4d67773e4add13c45efac"
+        }
+      ]
+    },
+    {
+      "key": "push",
+      "title": "Push",
+      "state": "done",
+      "startedAt": "2026-12-27T16:53:57.382Z",
+      "endedAt": "2026-12-27T16:53:59.051Z",
+      "message": "Pushed to main.",
+      "log": [
+        {
+          "kind": "command",
+          "text": "git -c credential.helper= -c 'credential.helper=<token from $PF_BUILD_TOKEN>' push origin HEAD:refs/heads/main"
+        },
+        {
+          "kind": "err",
+          "text": "To https://github.com/FNNDSC/pl-pf-build-demo.git"
+        },
+        {
+          "kind": "err",
+          "text": "   f426e7c..4abaa59  HEAD -> main"
+        }
+      ]
+    }
+  ],
+  "startedAt": "2026-12-27T16:53:33.138Z",
+  "endedAt": "2026-12-27T16:53:59.051Z",
+  "message": "Built pl-pf-build-demo at https://github.com/FNNDSC/pl-pf-build-demo.",
+  "stands": [
+    "Repository FNNDSC/pl-pf-build-demo exists on GitHub and holds the bootstrapped plugin.",
+    "A clone is at <work dir>/pl-pf-build-demo, with the plugin committed."
+  ],
+  "result": {
+    "repoUrl": "https://github.com/FNNDSC/pl-pf-build-demo",
+    "clonePath": "<work dir>/pl-pf-build-demo",
+    "package": "pf_build_demo",
+    "commit": "4abaa59c289e41da75d4d67773e4add13c45efac",
+    "templateCommit": "2939faca18b89b54b2f8d869e22e1d091830e215",
+    "next": [
+      "cd <work dir>/pl-pf-build-demo",
+      "uv sync --extra dev",
+      "uv run pytest"
+    ]
+  }
+}
