@@ -640,10 +640,10 @@ button {
  * hint, and opens directly under it. A skin draws the corner. */
 .about-ear {
   position: absolute;
-  left: -22px;
-  bottom: -3px;
-  width: 22px;
-  height: 24px;
+  left: -26px;
+  bottom: -4px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   background: none;
 }
@@ -659,7 +659,7 @@ button {
 /* The lead keeps room at its left for its corner, as a field's label column does. */
 .panel-lead {
   margin: 0 0 18px;
-  padding-left: 22px;
+  padding-left: 26px;
 }
 
 .field {

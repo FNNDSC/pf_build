@@ -230,8 +230,8 @@
 }
 
 [data-theme='lcars-sketch'] .about-ear::before {
-  left: 2px;
-  bottom: 7px;
+  left: 6px;
+  bottom: 8px;
   width: 16px;
   height: 10px;
 }

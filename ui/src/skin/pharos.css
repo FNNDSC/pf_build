@@ -179,8 +179,8 @@
 }
 
 [data-theme='pharos'] .about-ear::before {
-  left: 5px;
-  bottom: 6px;
+  left: 9px;
+  bottom: 7px;
   width: var(--pharos-ear-small);
   height: var(--pharos-ear-small);
   clip-path: polygon(0 0, 100% 100%, 0 100%);
