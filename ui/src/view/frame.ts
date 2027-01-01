@@ -191,6 +191,27 @@ export function gutter_set(frame: Pick<Frame, 'root' | 'rail'>, state: GutterSta
 }
 
 /**
+ * Fold the page's own controls out from its corner, or back behind it.
+ *
+ * The page's controls are not part of the work, so they are out of sight
+ * until asked for: folded behind the corner at the stage's top left, which a
+ * skin draws. A press brings them out as a row; the same press folds them away.
+ *
+ * @param root - The frame's root, which carries `data-tools`.
+ * @param ear - The corner that is pressed.
+ * @param out - True to bring the controls out.
+ *
+ * @example
+ * ```ts
+ * tools_set(root, ear, true);
+ * ```
+ */
+function tools_set(root: HTMLElement, ear: HTMLButtonElement, out: boolean): void {
+    root.setAttribute('data-tools', out ? 'out' : 'away');
+    ear.setAttribute('aria-expanded', String(out));
+}
+
+/**
  * Build the frame.
  *
  * @returns The frame and its regions, not yet in the page.
@@ -209,7 +230,11 @@ export function frame_create(): Frame {
         attributes: { type: 'button', 'aria-label': 'restore gutter', title: 'restore gutter' },
     });
     const readouts: HTMLElement = node_create('div', { className: 'head-readouts' });
-    const tools: HTMLElement = node_create('div', { className: 'head-tools' });
+    const tools: HTMLElement = node_create('div', { className: 'stage-tools' });
+    const ear: HTMLButtonElement = node_create('button', {
+        className: 'stage-ear',
+        attributes: { type: 'button', 'aria-label': "this page's controls", title: "this page's controls" },
+    });
     const strip: HTMLElement = node_create('ol', { className: 'strip', attributes: { 'aria-label': 'steps' } });
     const actions: HTMLElement = node_create('div', { className: 'actions' });
     const body: HTMLElement = node_create('div', { className: 'body' });
@@ -218,18 +243,23 @@ export function frame_create(): Frame {
         children: [
             node_create('div', {
                 className: 'head-top',
-                children: [node_create('h1', { className: 'head-title chrome', text: 'plugin factory' }), readouts, tools],
+                children: [node_create('h1', { className: 'head-title chrome', text: 'plugin factory' }), readouts],
             }),
             band_create('head'),
         ],
     });
-    const stage: HTMLElement = node_create('main', { className: 'stage', children: [band_create('stage'), strip, actions, body] });
+    const stage: HTMLElement = node_create('main', { className: 'stage', children: [band_create('stage'), ear, node_create('div', { className: 'stage-fold', children: [tools] }), strip, actions, body],
+    });
     const root: HTMLElement = node_create('div', {
         className: 'frame',
         children: [tower_create(seats, foot, rail), node_create('div', { className: 'column', children: [head, stage] })],
     });
     const frame: Frame = { root, seats, rail, foot, readouts, tools, strip, actions, body };
     gutter_set(frame, 'open');
+    tools_set(root, ear, false);
+    ear.addEventListener('click', (): void => {
+        tools_set(root, ear, root.getAttribute('data-tools') !== 'out');
+    });
     rail.addEventListener('click', (): void => {
         gutter_set(frame, 'open');
     });

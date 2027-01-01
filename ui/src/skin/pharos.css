@@ -1,15 +1,20 @@
-/* PHAROS, the house visual language: the light as a chart notates it, not
- * as it stands. A chart does not picture a lighthouse; it rules lines, tints
- * depth and marks a scale. So the frame is notation and nothing in it is a
- * picture: a gutter of flat tints, graded as a chart grades water, and under
- * the head a track that measures the one thing this screen does, ending in
- * the one light. Every other line is ruled the way the track is. No
- * gradient that reads as one, no glow, no shadow, no bevel. The frame speaks in
- * lower case, because it is an instrument and not a starship.
+/* PHAROS, the house visual language, as ARGUS defines it: a page with a back.
+ * The definition is apps/argus/docs/pharos.adoc in the mise repository; the
+ * tokens below are copied from apps/argus/src/lcars/pharos.css at commit
+ * a28025bc, names and values unchanged. This file draws pf_build's own
+ * elements in that language. It takes what the definition gives a second
+ * application and leaves ARGUS's frame:
  *
- * An earlier PHAROS here drew the tower itself: a taper, courses of stone, a
- * lens, a beam. It depicted its metaphor, and read as trying too hard beside
- * a look that depicts nothing. docs/history.adoc has the account. */
+ *   - a square corner is structure, and nothing presses;
+ *   - two corners cut away, top left and bottom right, is a pill: it presses;
+ *   - a page is an outline of one pixel on a ground that is nearly black;
+ *   - amber is the act that changes the world, and nothing else;
+ *   - a label is a word, its first letter a capital; data keeps its case;
+ *   - a ruler is drawn only on an edge that measures something.
+ *
+ * pf_build has one thing to show, so it has one page and no folds: none of
+ * its controls is out of sight until asked for. docs/history.adoc has the
+ * looks that came before this one. */
 
 @font-face {
   font-family: 'Chakra Petch';
@@ -49,97 +54,230 @@
 }
 
 :root[data-theme='pharos'] {
-  --ground: #000;
-  --ink: #b9e6f7;
-  --ink-dim: #6f9fb8;
-  --lit: #dff5fd;
-  --structure: #1ebef0;
-  --action: #7edcf7;
-  --course-a: #30619d;
-  --course-b: #1d7bb9;
-  --deep: #0f3566;
-  --on-stone: #000;
-  /* The one hue that is not the sea's. It marks the act that changes the
-   * world, and the question asked before it; nothing else wears it. */
-  --attention: #ffb52e;
-  --act: #ffb52e;
+  /* The house tokens, as the definition lists them. */
+  --pharos-lit: #dff5fd;
+  --pharos-ink: #b9e6f7;
+  --pharos-dim: #6f9fb8;
+  --pharos-action: #7edcf7;
+  --pharos-head: #1d7bb9;
+  --pharos-tint-1: #30619d;
+  --pharos-tint-2: #17497f;
+  --pharos-tint-3: #0f3566;
+  --pharos-tint-4: #0a2548;
+  --pharos-rule: #1d5f95;
+  --pharos-act: #ffb52e;
+  --pharos-joint: 3px;
+  --pharos-cut: 7px;
+  --pharos-seat: 42px;
+  --pharos-edge: #28598c;
+  --pharos-front: #04101f;
+  --pharos-strip: #17497f;
+  --pharos-back: #205a92;
+  --pharos-crease: #2c669c;
+  --pharos-near: #6db3da;
+  --pharos-out: #8fcdea;
+  --pharos-heading: #8db4c9;
+  --pharos-tick: #4d86b8;
+  --pharos-tick-minor: #33618d;
+  --pharos-on-out: #04152b;
+  --pharos-ear: 18px;
+  /* Not yet in the definition: the corner on a form's field. */
+  --pharos-ear-small: 11px;
+  --pharos-title: 32px;
+  --pharos-ground: #000;
+  /* A pill's shape, painted: two corners in the colour of what is behind it,
+   * so nothing is clipped and a ring drawn inside stays whole. */
+  --pharos-corner:
+    linear-gradient(315deg, var(--pharos-ground) 0 var(--pharos-cut), transparent var(--pharos-cut)),
+    linear-gradient(135deg, var(--pharos-ground) 0 var(--pharos-cut), transparent var(--pharos-cut));
+
+  /* The roles the frame's layout asks a skin for, each seated on a house token. */
+  --ground: var(--pharos-ground);
+  --ink: var(--pharos-ink);
+  --ink-dim: var(--pharos-dim);
+  --lit: var(--pharos-lit);
+  --structure: var(--pharos-heading);
+  --action: var(--pharos-action);
+  --course-a: var(--pharos-tint-1);
+  --course-b: var(--pharos-head);
+  --deep: var(--pharos-tint-3);
+  --on-stone: var(--pharos-on-out);
+  --attention: var(--pharos-act);
+  --act: var(--pharos-act);
+  --busy: var(--pharos-lit);
+  --alive-hue: var(--pharos-action);
+  --rule: var(--pharos-rule);
+  --joint: var(--pharos-joint);
+  --cut: var(--pharos-cut);
+  /* The house has no token for these two; an error is the whole application's colour. */
   --good: #7fd9f7;
-  --busy: #dff5fd;
-  --alive-hue: var(--action);
   --bad: #ff6b5e;
   --face-label: 'Chakra Petch', 'Arial Narrow', sans-serif;
   --face-data: 'JetBrains Mono', ui-monospace, monospace;
-  --label-case: lowercase;
+  --label-case: none;
   --label-track: 0.03em;
-  --label-size: 1.12rem;
-  --joint: 3px;
+  --label-size: 0.95rem;
   --tower-width: 132px;
-  --seat-height: 44px;
+  --seat-height: var(--pharos-seat);
   --band-height: 16px;
-  /* A ruled line: the scale's minor divisions and the stage's rules. */
-  --rule: #1d5f95;
-  /* The gutter's tints, shallow to deep. */
-  --tint-1: #30619d;
-  --tint-2: #17497f;
-  --tint-3: #0f3566;
-  --tint-4: #0a2548;
-  /* The track's marks, and the pitch of the ticks on a heading's rule. */
-  --light-size: 22px;
-  --station-size: 12px;
-  --pitch: 90px;
-  /* The leg of the corner cut from everything pressable, measured along its diagonal. */
-  --cut: 7px;
 }
 
-/* GUTTER. Flat blocks of graded blue, joined in black. The head is the
- * lightest; the tints deepen to the foot. They are mass and nothing more:
- * equal blocks, no shape that means anything. */
+/* CASE. A label reads as a word does: its first letter a capital. What the
+ * session says is not a label and keeps the case it came in. The mark is a
+ * name, and a box with children has no first letter of its own. */
+[data-theme='pharos'] .chrome:not(.tower-mark, .seat, .strip-step)::first-letter,
+[data-theme='pharos'] .strip-title::first-letter {
+  text-transform: uppercase;
+}
+
+[data-theme='pharos'] :is(.readout-label, .field-label, .changes-verb) {
+  display: inline-block;
+}
+
+[data-theme='pharos'] .seat {
+  text-transform: capitalize;
+}
+
+/* THE PAGE. pf_build has one thing to show, so one page: the stage, outlined
+ * in one pixel on the near black. Everything on it that is painted with a
+ * cut corner is cut to the page's colour, not the ground's. */
+[data-theme='pharos'] .stage {
+  --pharos-ground: var(--pharos-front);
+  margin-left: var(--stage-inset);
+  padding: 20px 22px 0;
+  border: 1px solid var(--pharos-edge);
+  background: var(--pharos-front);
+}
+
+/* The page that has the keys is lit: its outline and its corners. */
+[data-theme='pharos'] .stage:focus-within {
+  border-color: var(--pharos-out);
+}
+
+/* FILLED CORNERS. A filled corner has something folded behind it. Top left
+ * of the page: the page's own controls, which come out as a row. Lower left
+ * of a control: what the thing is about, which opens under it. Turned over,
+ * they are out, and the same press folds them away. The filled corner is the
+ * sign; the button around it is the target. */
+[data-theme='pharos'] :is(.stage-ear, .about-ear)::before {
+  content: '';
+  position: absolute;
+  background: var(--pharos-crease);
+  transition: background var(--fold-move);
+}
+
+[data-theme='pharos'] .stage-ear::before {
+  left: 0;
+  top: 0;
+  width: var(--pharos-ear);
+  height: var(--pharos-ear);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+[data-theme='pharos'] .stage-ear[aria-expanded='true']::before {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+[data-theme='pharos'] .about-ear::before {
+  left: 9px;
+  bottom: 7px;
+  width: var(--pharos-ear-small);
+  height: var(--pharos-ear-small);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+[data-theme='pharos'] .about-ear[aria-expanded='true']::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+[data-theme='pharos'] .stage:focus-within .stage-ear::before,
+[data-theme='pharos'] .field:focus-within .about-ear::before {
+  background: var(--pharos-out);
+}
+
+[data-theme='pharos'] :is(.stage-ear, .about-ear)[aria-expanded='true']::before {
+  background: var(--pharos-out);
+}
+
+[data-theme='pharos'] :is(.stage-ear, .about-ear):hover::before {
+  background: var(--pharos-near);
+}
+
+[data-theme='pharos'] :is(.stage-ear, .about-ear):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--pharos-act);
+}
+
+[data-theme='pharos'] .stage-tools {
+  padding-left: 14px;
+}
+
+/* THE COLUMN. The block at the head carries the mark. Under it the sections
+ * are pills, and the pills of a column share its height evenly, so none
+ * looks more important than the next. */
 [data-theme='pharos'] .tower-head {
-  background: var(--course-b);
+  background: var(--pharos-head);
+  color: var(--pharos-lit);
 }
 
-[data-theme='pharos'] .tower-fill {
-  margin-top: var(--deck-gap);
-  background: linear-gradient(
-    to bottom,
-    var(--tint-1) 0 calc(100% / 3 - var(--joint)),
-    var(--ground) calc(100% / 3 - var(--joint)) calc(100% / 3),
-    var(--tint-2) calc(100% / 3) calc(200% / 3 - var(--joint)),
-    var(--ground) calc(200% / 3 - var(--joint)) calc(200% / 3),
-    var(--tint-3) calc(200% / 3) 100%
-  );
+[data-theme='pharos'] .tower-seats {
+  flex: 1;
+  margin-top: 0;
+  min-height: 0;
 }
 
-[data-theme='pharos'] .tower-foot {
-  background: var(--tint-4);
-}
-
-/* SEATS. One you can press is the brightest thing in the gutter, so it is
- * never taken for a tint. The one you are on is hollow, as the frame's rule
- * has it, and its bar joins it to what it shows. */
 [data-theme='pharos'] .seat:nth-child(n) {
-  --seat-colour: var(--action);
+  --seat-colour: var(--pharos-tint-3);
+  flex: 1 1 var(--pharos-seat);
+  height: auto;
+  min-height: var(--pharos-seat);
   align-items: center;
+  justify-content: flex-start;
+  padding: 0 0.7rem;
+  background-color: var(--seat-colour);
+  background-image: var(--pharos-corner);
+  color: var(--pharos-lit);
   font-weight: 500;
 }
 
-/* TRACK. The scale and the steps are one instrument. The line under the head
- * is a ruler with one division for each step of the build, each in five
- * parts, lit as far as the build has come; the script sets --steps and
- * --reached. Each step hangs from its own division: a station on the line and
- * its name beneath. A step not yet reached is notation, a ring and dim words.
- * One that has run can be pressed for its log, so it turns solid, as the
- * frame's rule has it: only what can be pressed is a filled shape. */
+/* The section you are on: the same block hollow, with a short bar to the page. */
+[data-theme='pharos'] .seat[aria-current='page'] {
+  background: var(--pharos-ground);
+  color: var(--pharos-lit);
+  box-shadow: inset 0 0 0 2px var(--pharos-head);
+}
+
+[data-theme='pharos'] .seat[aria-current='page']::after {
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--pharos-head);
+}
+
+[data-theme='pharos'] .tower-fill {
+  display: none;
+}
+
+[data-theme='pharos'] .tower-foot {
+  height: auto;
+  padding: 4px 0.7rem;
+  background: none;
+  color: var(--pharos-dim);
+}
+
+/* THE RULED EDGE. One edge on this screen measures something: the line under
+ * the head measures the build. It has one division for each step, each in
+ * five parts, and is lit as far as the build has come; the script sets
+ * --steps and --reached. No other line here is a ruler, because no other
+ * line measures anything. */
 [data-theme='pharos'] .band {
   --division: calc(100% / var(--steps, 1));
   gap: 0;
   align-items: flex-end;
   margin-left: var(--stage-inset);
-  margin-right: var(--light-size);
   background:
-    repeating-linear-gradient(to right, var(--action) 0 2px, transparent 2px var(--division)) left bottom / 100% 100% no-repeat,
-    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(var(--division) / 5)) left bottom / 100% 7px
-      no-repeat;
+    repeating-linear-gradient(to right, var(--pharos-tick) 0 2px, transparent 2px var(--division)) left bottom / 100% 100% no-repeat,
+    repeating-linear-gradient(to right, var(--pharos-tick-minor) 0 1px, transparent 1px calc(var(--division) / 5)) left bottom / 100%
+      7px no-repeat;
 }
 
 [data-theme='pharos'] .band::before {
@@ -149,228 +287,172 @@
   bottom: 0;
   z-index: 1;
   width: calc(100% * var(--reached, 0) / var(--steps, 1));
-  height: 5px;
-  background: var(--lit);
+  height: 4px;
+  background: var(--pharos-out);
   transition: width 0.4s linear;
 }
 
 [data-theme='pharos'] .band-segment {
-  height: 2px;
-  background: var(--rule);
+  height: 1px;
+  background: var(--pharos-edge);
 }
 
 [data-theme='pharos'] .band-end {
   display: none;
 }
 
-/* THE LIGHT. A chart marks a light with a star, and this screen has one: at
- * the end of the track, where the build is going. It is dim until the last
- * step is done and lit from then on. It marks nothing else, anywhere. */
-[data-theme='pharos'] .band::after {
-  content: '';
-  position: absolute;
-  left: 100%;
-  bottom: calc(1px - var(--light-size) / 2);
-  z-index: 2;
-  width: var(--light-size);
-  height: var(--light-size);
-  background: var(--course-b);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  transition: background 0.4s linear;
-}
-
-[data-theme='pharos'] .frame:has(.strip-item:last-child [data-state='done']) .band::after {
-  background: var(--lit);
-}
-
-[data-theme='pharos'] .stage {
-  padding-top: 0;
-}
-
+/* THE STEPS. A step not yet reached is structure: square, outlined, dim. One
+ * that has run can be pressed for its log, so it is a pill. The one whose
+ * log is on the page is the lit one. */
 [data-theme='pharos'] .strip {
-  gap: 0;
-  margin-right: var(--light-size);
+  gap: var(--pharos-joint);
 }
 
 [data-theme='pharos'] .strip-step {
-  margin: 0 var(--joint) 0 0;
-  padding: 14px 10px 8px 14px;
-  background: transparent;
-  box-shadow: inset 2px 0 0 var(--rule);
+  padding: 8px 10px 8px 12px;
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--pharos-edge);
+  color: var(--pharos-dim);
   font-weight: 500;
 }
 
-/* The station: a ring on the line, filled once the step has run. */
-[data-theme='pharos'] .strip-step::before {
-  content: '';
-  position: absolute;
-  left: calc(1px - var(--station-size) / 2);
-  top: calc(-1px - var(--station-size) / 2);
-  z-index: 3;
-  width: var(--station-size);
-  height: var(--station-size);
-  border: 2px solid var(--action);
-  border-radius: 50%;
-  background: var(--ground);
-}
-
-[data-theme='pharos'] .strip-step[data-state='done'],
-[data-theme='pharos'] .strip-step[data-state='failed'] {
+[data-theme='pharos'] .strip-step:is([data-state='done'], [data-state='failed']) {
+  background-color: var(--pharos-tint-3);
+  background-image: var(--pharos-corner);
   box-shadow: none;
+  color: var(--pharos-lit);
 }
 
-/* A step under way: the rule's own mark sets the look and the motion. Here it
- * is only told its hue, and given back the outline this skin's steps go without. */
+[data-theme='pharos'] .strip-step[data-state='failed'] {
+  background-color: var(--bad);
+  color: #000;
+}
+
+[data-theme='pharos'] .strip-step[data-state='done'][aria-current='step'] {
+  background-color: var(--pharos-out);
+  color: var(--pharos-on-out);
+}
+
+[data-theme='pharos'] .strip-step[aria-current='step']::after {
+  top: calc(100% + 2px);
+  height: 2px;
+  background: var(--pharos-out);
+}
+
+/* A step under way: the frame's own rule sets the motion. Here it is told its
+ * hue and given a lit outline. */
 [data-theme='pharos'] .strip-step[data-alive='breathing'] {
   box-shadow: inset 0 0 0 2px var(--alive-hue);
+  color: var(--pharos-lit);
 }
 
 [data-theme='pharos'] .strip-step[data-alive='stale'] {
   box-shadow: none;
 }
 
-[data-theme='pharos'] .strip-step[data-state='done'] {
-  background: var(--course-b);
-  color: var(--lit);
+/* HEADINGS. A plain line closes a heading. */
+[data-theme='pharos'] .head-title {
+  font-size: 1.7rem;
 }
 
-[data-theme='pharos'] .strip-step[data-state='failed'] {
-  background: var(--bad);
-}
-
-[data-theme='pharos'] .strip-step[data-state='running']::before,
-[data-theme='pharos'] .strip-step[data-state='done']::before {
-  border-color: var(--lit);
-  background: var(--lit);
-}
-
-[data-theme='pharos'] .strip-step[data-state='failed']::before {
-  border-color: var(--bad);
-  background: var(--bad);
-}
-
-/* RULES. Every line that closes a heading or carries a typed value is drawn
- * the way the track is: a ruled line with ticks at an even pitch. A heading's
- * rule is graduated like a chart's border. A field's rule is a bracket, a tick
- * at each end, and it lights when the field is being typed in. */
 [data-theme='pharos'] .panel-title {
-  padding-bottom: 14px;
-  border-bottom: 0;
-  background:
-    linear-gradient(var(--rule), var(--rule)) left bottom / 100% 2px no-repeat,
-    repeating-linear-gradient(to right, var(--course-b) 0 2px, transparent 2px var(--pitch)) left bottom / 100% 9px no-repeat,
-    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(var(--pitch) / 5)) left bottom / 100% 5px
-      no-repeat;
+  border-bottom: 1px solid var(--pharos-rule);
+  color: var(--pharos-lit);
+  font-weight: 500;
 }
 
+[data-theme='pharos'] .panel-subtitle,
+[data-theme='pharos'] .about-title {
+  color: var(--pharos-heading);
+  font-weight: 500;
+}
+
+/* FIELDS. A field is structure: a bracket, a tick at each end. It lights
+ * while it has the keys, and nothing is added to say so. */
 [data-theme='pharos'] .field-control {
-  --bracket: var(--course-b);
+  --bracket: var(--pharos-head);
   border-bottom: 0;
   padding-bottom: 8px;
   background:
     linear-gradient(var(--bracket), var(--bracket)) left bottom / 100% 2px no-repeat,
     linear-gradient(var(--bracket), var(--bracket)) left bottom / 2px 9px no-repeat,
     linear-gradient(var(--bracket), var(--bracket)) right bottom / 2px 9px no-repeat;
+  color: var(--pharos-lit);
 }
 
 [data-theme='pharos'] .field-control:focus,
 [data-theme='pharos'] .field[data-need='lacking'] .field-control {
-  --bracket: var(--lit);
+  --bracket: var(--pharos-lit);
+  outline: none;
 }
 
-/* CHOICES. Both answers can be pressed, so both are filled; the one that is
- * set is the bright one. A seat in the gutter says where you are and is
- * hollow; a choice says what is set and is lit. */
+/* WHAT PRESSES. Every pill has the one outline, two corners cut away. Hue
+ * says what pressing it does: a fill for a pill, the lit fill for the one
+ * that is set, amber for the act. */
+[data-theme='pharos'] .pill {
+  background-color: var(--pharos-tint-3);
+  background-image: var(--pharos-corner);
+  color: var(--pharos-lit);
+  font-weight: 500;
+}
+
 [data-theme='pharos'] .pill[aria-pressed='false'] {
-  background-color: var(--tint-3);
-  color: var(--ink);
+  background-color: var(--pharos-tint-3);
+  color: var(--pharos-ink);
 }
 
 [data-theme='pharos'] .pill[aria-pressed='true'] {
-  background-color: var(--lit);
-  color: var(--on-stone);
+  background-color: var(--pharos-out);
+  color: var(--pharos-on-out);
   box-shadow: none;
 }
 
-/* PRESSABLES. Everything that can be pressed has one outline: a block with
- * its lower right corner cut. A pill, a choice, a seat, the act, the rail:
- * the cut says "this can be pressed", and hue alone says what pressing it
- * does. The cut is painted in the ground's colour over the block's own, so
- * nothing is clipped and a focus ring stays whole. */
-:root[data-theme='pharos'] .pill,
-:root[data-theme='pharos'] .seat {
-  background-image: linear-gradient(315deg, var(--ground) 0 var(--cut), transparent var(--cut));
+[data-theme='pharos'] .pill[data-role='act'] {
+  background-color: var(--pharos-act);
+  color: #000;
+  font-weight: 600;
 }
 
-:root[data-theme='pharos'] .pill[data-role='more'] {
-  --cut: 5px;
+[data-theme='pharos'] .pill:disabled {
+  background-color: var(--pharos-tint-4);
+  color: var(--pharos-dim);
 }
 
-/* The seat you are on is the same outline, hollow: four ruled edges and the
- * cut, drawn in the seat's colour. */
-:root[data-theme='pharos'] .seat[aria-current='page'] {
-  box-shadow: none;
-  background-image:
-    linear-gradient(315deg, var(--ground) 0 var(--cut), var(--seat-colour) var(--cut) calc(var(--cut) + 2px), transparent calc(var(--cut) + 2px)),
-    linear-gradient(var(--seat-colour), var(--seat-colour)), linear-gradient(var(--seat-colour), var(--seat-colour)),
-    linear-gradient(var(--seat-colour), var(--seat-colour)), linear-gradient(var(--seat-colour), var(--seat-colour));
-  background-position:
-    0 0,
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-size:
-    100% 100%,
-    100% 2px,
-    100% 2px,
-    2px 100%,
-    2px 100%;
-  background-repeat: no-repeat;
+/* The ring a pill would lose at its corners is drawn inside it. */
+[data-theme='pharos'] :is(.pill, .seat, .strip-step, .tower-rail):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--pharos-act);
 }
 
-/* PANES. A pane that has been opened (an explanation, the question before a
- * build) takes the hollow form of the same outline, as the current seat
- * does. So the cut has two readings and no more: filled, it can be pressed;
- * hollow, it is what is open now. */
+/* PANES. What has been opened on the page (an explanation, the question
+ * before a build) is structure: square, outlined in one pixel. The question
+ * is the lit one while it stands, because it is what the keys are for; the
+ * amber is on the pill that acts, and nowhere else. */
 [data-theme='pharos'] .about,
 [data-theme='pharos'] .question {
-  --edge: var(--action);
-  --cut: 12px;
   box-shadow: none;
-  background-image:
-    linear-gradient(315deg, var(--ground) 0 var(--cut), var(--edge) var(--cut) calc(var(--cut) + 2px), transparent calc(var(--cut) + 2px)),
-    linear-gradient(var(--edge), var(--edge)), linear-gradient(var(--edge), var(--edge)),
-    linear-gradient(var(--edge), var(--edge)), linear-gradient(var(--edge), var(--edge));
-  background-position:
-    0 0,
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-size:
-    100% 100%,
-    100% 2px,
-    100% 2px,
-    2px 100%,
-    2px 100%;
-  background-repeat: no-repeat;
+  border: 1px solid var(--pharos-edge);
+  background: var(--pharos-ground);
 }
 
 [data-theme='pharos'] .question {
-  --edge: var(--attention);
+  border-color: var(--pharos-out);
 }
 
-/* The strip the gutter leaves behind is cut at its foot the same way. It is
- * the sea's brightest blue, not amber: amber here is the act alone. */
+[data-theme='pharos'] .question-title {
+  color: var(--pharos-lit);
+}
+
+/* The strip the column leaves behind presses, so it is cut. */
 [data-theme='pharos'] .tower-rail {
-  background-color: var(--action);
-  background-image: linear-gradient(315deg, var(--ground) 0 var(--cut), transparent var(--cut));
+  --pharos-ground: #000;
+  background-color: var(--pharos-action);
+  background-image: var(--pharos-corner);
 }
 
-/* PROSE. Sentences written for a person are set in the frame's own face, at
- * its natural case. The fixed-width face is kept for what the session says
- * exactly: a name, a path, a command, a log line. */
+/* PROSE. Sentences written for a person are set in the label face, as
+ * sentences. The fixed-width face is kept for what the session says exactly:
+ * a name, a path, a command, a log line. */
 [data-theme='pharos'] .field-help,
 [data-theme='pharos'] .panel-lead,
 [data-theme='pharos'] .about-text,

@@ -6,6 +6,7 @@
 :root {
   --rail-width: 12px;
   --gutter-move: 0.5s;
+  --fold-move: 0.42s;
   --gutter-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tower-width: 168px;
   --tower-gap: 14px;
@@ -277,11 +278,51 @@ button {
   padding-top: 8px;
 }
 
-.head-tools {
+/* THE PAGE'S OWN CONTROLS. They are not the work, so they are folded behind
+ * the stage's top left corner until asked for, and come out as a row that
+ * pushes the page down. A skin draws the corner; with no controls to hold,
+ * there is no corner. */
+.stage-ear {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: none;
+}
+
+.stage:not(:has(.stage-tools > *)) .stage-ear {
+  display: none;
+}
+
+.stage-fold {
+  flex: none;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--fold-move) var(--gutter-ease);
+}
+
+.stage-tools {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-top: 4px;
+  min-height: 0;
+  overflow: hidden;
+  padding-left: 14px;
+  visibility: hidden;
+  transition: visibility 0s var(--fold-move);
+}
+
+.frame[data-tools='out'] .stage-fold {
+  grid-template-rows: 1fr;
+  margin-bottom: 10px;
+}
+
+.frame[data-tools='out'] .stage-tools {
+  visibility: visible;
+  transition: visibility 0s;
 }
 
 .band {
@@ -590,12 +631,25 @@ button {
 /* A hint is one line, always shown, in full ink. The pill beside it opens
  * the fuller explanation in a pane directly under it, so the form stays short
  * and the long text appears where the reader is looking. */
-.field-hint {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  justify-content: space-between;
+/* WHAT A THING IS ABOUT is folded behind a corner that sits on the thing
+ * itself, at its lower left, and opens directly under it. A skin draws the
+ * corner. */
+.field-on {
+  position: relative;
+}
+
+.field-guide > .field-help {
   margin-top: 6px;
+}
+
+.about-ear {
+  position: absolute;
+  left: -26px;
+  bottom: -6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: none;
 }
 
 .field-help {
@@ -606,15 +660,10 @@ button {
   line-height: 1.45;
 }
 
+/* The lead keeps room at its left for its corner, as a field's label column does. */
 .panel-lead {
   margin: 0 0 18px;
-}
-
-.pill[data-role='more'] {
-  flex: none;
-  min-height: 24px;
-  padding: 2px 10px;
-  font-size: 0.82rem;
+  padding-left: 26px;
 }
 
 .field {
@@ -627,16 +676,8 @@ button {
   box-shadow: inset 0 0 0 2px var(--action);
 }
 
-.about-head {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
 .about-title {
-  margin: 0;
+  margin: 0 0 8px;
   color: var(--action);
   font-size: 1.15rem;
   font-weight: 600;
@@ -930,10 +971,6 @@ button {
     flex-wrap: wrap;
     gap: 6px 20px;
     padding-bottom: 10px;
-  }
-
-  .head-tools {
-    margin-left: auto;
   }
 
   .head-readouts {

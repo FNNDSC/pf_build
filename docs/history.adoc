@@ -42,3 +42,30 @@ Three things followed from using it on a folding phone. The head had a fixed hei
 The gutter goes away as ARGUS's does, by AEGIS's law chrome-dismisses-from-its-own-edge: a press on the seat already current slides it off the left edge and hands its width to the stage, a strip on that edge or Esc brings it back, and going to a view restores it. A first version guessed the rule and had every seat dismiss it; the mise session gave the rule and its sources. Three gaps it named in ARGUS are closed here: no motion under reduced motion, the hidden seats leave the tab order, and the strip is a real button.
 
 The comparison skin was renamed `lcars-sketch`. It had been written from memory and was being taken for ARGUS's frame, which it is not. It gained the second band and the upward elbow of a double frame from a sketch the mise session wrote fresh for it, and it leaves out ARGUS's own signatures.
+
+== PHAROS is defined, and this page follows it, 2027-01-01
+
+On 2026-12-31 PHAROS was given a definition in the `mise` repository: `apps/argus/docs/pharos.adoc`, "a page with a back". It says what each kind of corner means, lists the tokens with what each is for, and has a section on what a second application takes from it and what it leaves. `pf_build` is that second application, and its skin was redrawn to the definition the next day. The tokens in `ui/src/skin/pharos.css` are copied from `apps/argus/src/lcars/pharos.css` at `mise` commit `a28025bc`, names and values unchanged.
+
+What changed on this page:
+
+* A pill is cut at two corners, top left and bottom right. It had one cut, lower right.
+* A label is a word with a capital first letter. Labels had been all lower case.
+* The stage is a page: one outline of one pixel on a ground that is nearly black. It had no outline and stood on plain black.
+* What is opened on the page, an explanation or the question before a build, is square with an outline of one pixel. Both had worn the cut, which now means only "this can be pressed".
+* The question before a build is no longer outlined in amber. Amber is the act that changes the world and nothing else, so it is on the pill that builds.
+* A heading closes on a plain line. The graduated rule under every heading measured nothing, and the definition draws a ruler only on an edge that measures. The line under the head stays a ruler, because it measures the build.
+* The sections down the left share the column's height evenly, as the definition has every column of pills do. The blocks of tint that filled the column below them are gone.
+* The star at the end of the track and the round station on each step are gone. Neither is in the definition, which has no round corner and no picture.
+
+What was left alone, as the definition says to: ARGUS's own frame, and the three ways a fold can move.
+
+=== Two filled corners, and one the definition does not have yet
+
+In the definition a filled corner says that something is folded behind it. This page took two.
+
+The first is the definition's own: the top left corner of the page holds the page's own controls, which come out as a row. Here that is the choice of skin, which is not part of the work and had stood in the head.
+
+The second is new. Every line of help on the form had a pill beside it, "more...", that opened a fuller explanation. Seven of the same pill made the form busy. Each was replaced by a small filled corner that sits on the field itself, at the lower left of its control: a press opens the explanation directly under the control, and the same press folds it away. A first build put the corner beside the help text; there it read as belonging to that sentence and not to the field, and its place moved with the length of the help. One corner for the whole page, showing the explanation of whichever field had the keys, was mocked beside it and not chosen, because the explanation belongs next to the thing it explains. A bottom left corner meaning "what this is about" is not in the definition as of `mise` commit `a28025bc`; it has been put to its keepers, with a rule for AEGIS that an explanation opens beside what it explains.
+
+The two looks are meant to say the same things, so the corner needed a twin in the other skin. ARGUS's definition pairs each of its corners with the end of a bar in LCARS, so `lcars-sketch` draws both as a round cap: at the stage's top left for the page's controls, and at the left end of a field's rule, where it carries a straight bar down the side of the text while the explanation is open. That twin is a first drawing and is not settled.

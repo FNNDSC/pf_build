@@ -24,7 +24,6 @@ import {
     count_format,
     FIELD_COPY,
     FORM_LEAD,
-    MORE_WORDS,
     OWNER_HINT,
     PANEL_COPY,
     REQUIRED_FIELDS,
@@ -150,33 +149,50 @@ function textControl_create(
 }
 
 /**
- * Make the line under a control: its hint, and the pill that opens the rest.
+ * Make a control with what explains it: the corner on it, and the hint under it.
  *
  * The hint is always shown and is one line. The fuller explanation is long,
- * so it is not laid under every field; the pill opens it in a pane directly
- * under the hint, and is pressed while that pane is open. An explanation
- * stands next to what it explains: opened anywhere else, it can land off the
- * screen, and the reader has pressed a control and seen nothing happen.
+ * so it is not laid under every field; it is folded behind a corner that sits
+ * on the control itself, at its lower left, which a skin draws. A press opens
+ * the explanation directly under the control, and the same press folds it
+ * away. An explanation stands on what it explains: opened anywhere else, it
+ * can land off the screen, and the reader has pressed a control and seen
+ * nothing happen.
  *
- * @param topic - What the line is about.
+ * With no control, the hint is itself the thing explained, and carries the corner.
+ *
+ * @param topic - What is explained.
  * @param hint - The hint, from `copy.ts`.
+ * @param control - The control, or null when the hint stands alone.
+ * @param under - What stands directly under the control, such as a count.
  * @param state - The screen's state, which knows what is being explained.
- * @param handlers - Where a press of the pill is reported.
- * @returns The line, with the pane under it when this topic is the one open.
+ * @param handlers - Where a press of the corner is reported.
+ * @returns The control, its corner, the explanation when open, and the hint.
  */
-function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: SpecHandlers): HTMLElement {
-    const pill: HTMLButtonElement = pill_create(MORE_WORDS.open, 'more', (): void => {
+function guide_create(
+    topic: Topic,
+    hint: string,
+    control: HTMLElement | null,
+    under: readonly HTMLElement[],
+    state: ScreenState,
+    handlers: SpecHandlers,
+): HTMLElement {
+    const out: boolean = state.explaining === topic;
+    const ear: HTMLButtonElement = node_create('button', {
+        className: 'about-ear',
+        attributes: { type: 'button', 'aria-expanded': String(out), 'aria-label': `about ${topic}`, title: `about ${topic}` },
+    });
+    ear.addEventListener('click', (): void => {
         handlers.topic_open(topic);
     });
-    pill.setAttribute('aria-pressed', String(state.explaining === topic));
-    pill.setAttribute('aria-label', `more about ${topic}`);
-    const line: HTMLElement = node_create('div', {
-        className: 'field-hint',
-        children: [node_create('p', { className: 'field-help', text: hint }), pill],
-    });
+    const help: HTMLElement = node_create('p', { className: 'field-help', text: hint });
+    const about: HTMLElement[] = out ? about_create(state) : [];
     return node_create('div', {
         className: 'field-guide',
-        children: [line, ...(state.explaining === topic ? about_create(state, handlers) : [])],
+        children:
+            control === null
+                ? [node_create('div', { className: 'field-on', children: [help, ear] }), ...about]
+                : [node_create('div', { className: 'field-on', children: [control, ear] }), ...under, ...about, help],
     });
 }
 
@@ -189,19 +205,12 @@ function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: S
  * the empty ones stand out and let the filled ones rest.
  *
  * @param field - The field.
- * @param hint - The line under the control.
+ * @param guide - The control with what explains it, from `guide_create`.
  * @param control - The control.
  * @param lacking - The required boxes still empty.
- * @param measure - How full the box is, for a box with a limit; null for one without.
  * @returns The row.
  */
-function row_create(
-    field: TextField,
-    hint: HTMLElement,
-    control: HTMLElement,
-    lacking: readonly TextField[],
-    measure: Measure | null,
-): HTMLElement {
+function row_create(field: TextField, guide: HTMLElement, control: HTMLElement, lacking: readonly TextField[]): HTMLElement {
     const required: boolean = REQUIRED_FIELDS.includes(field);
     if (required) {
         control.setAttribute('aria-required', 'true');
@@ -220,7 +229,7 @@ function row_create(
             }),
             node_create('div', {
                 className: 'field-main',
-                children: [control, ...(measure === null ? [] : [count_create(measure)]), hint],
+                children: [guide],
             }),
         ],
     });
@@ -253,7 +262,7 @@ function count_create(measure: Measure): HTMLElement {
  * @param label - The frame's word for the choice.
  * @param options - The choices, as value and words.
  * @param chosen - The value chosen now.
- * @param hint - The line under the choices, for the value chosen.
+ * @param guideWrap - Given the choices, returns them with what explains the one chosen.
  * @param choose - Called with a value when it is pressed.
  * @returns The row.
  */
@@ -261,7 +270,7 @@ function choice_create(
     label: string,
     options: readonly (readonly [string, string])[],
     chosen: string,
-    hint: HTMLElement,
+    guideWrap: (control: HTMLElement) => HTMLElement,
     choose: (value: string) => void,
 ): HTMLElement {
     const pills: HTMLElement[] = options.map(([value, words]: readonly [string, string]): HTMLElement => {
@@ -277,10 +286,7 @@ function choice_create(
             node_create('span', { className: 'field-label chrome', text: label }),
             node_create('div', {
                 className: 'field-main',
-                children: [
-                    node_create('div', { className: 'field-choice', children: pills }),
-                    hint,
-                ],
+                children: [guideWrap(node_create('div', { className: 'field-choice', children: pills }))],
             }),
         ],
     });
@@ -303,7 +309,7 @@ function targetRow_create(state: ScreenState, handlers: SpecHandlers): HTMLEleme
             TARGET_LABEL,
             targets.map((target: Target): readonly [string, string] => [target, TARGET_COPY[target].label]),
             state.draft.target,
-            hint_create('where', TARGET_COPY[state.draft.target].hint, state, handlers),
+            (control: HTMLElement): HTMLElement => guide_create('where', TARGET_COPY[state.draft.target].hint, control, [], state, handlers),
             (value: string): void => {
                 handlers.target_choose(value === 'github' ? 'github' : 'local');
             },
@@ -317,8 +323,16 @@ function targetRow_create(state: ScreenState, handlers: SpecHandlers): HTMLEleme
             node_create('div', {
                 className: 'field-main',
                 children: [
-                    readout_create('', only === undefined ? 'nowhere yet' : `${TARGET_COPY[only].label} only`, 'plain'),
-                    ...(only === undefined ? [] : [hint_create('where', TARGET_COPY[only].hint, state, handlers)]),
+                    only === undefined
+                        ? readout_create('', 'nowhere yet', 'plain')
+                        : guide_create(
+                              'where',
+                              TARGET_COPY[only].hint,
+                              readout_create('', `${TARGET_COPY[only].label} only`, 'plain'),
+                              [],
+                              state,
+                              handlers,
+                          ),
                     ...(state.station?.notes ?? []).map(
                         (note: string): HTMLElement => node_create('p', { className: 'field-help', text: note }),
                     ),
@@ -347,12 +361,15 @@ export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLEle
             handlers.field_change(field, value);
         };
         if (field === 'owner') {
-            const ownerHint: HTMLElement = hint_create(field, OWNER_HINT[state.draft.target], state, handlers);
-            return row_create(field, ownerHint, ownerControl_create(state, value_report), lacking, null);
+            const ownerControl: HTMLElement = ownerControl_create(state, value_report);
+            const ownerGuide: HTMLElement = guide_create(field, OWNER_HINT[state.draft.target], ownerControl, [], state, handlers);
+            return row_create(field, ownerGuide, ownerControl, lacking);
         }
         const held: string = state.draft[field] ?? '';
         const control: HTMLElement = textControl_create(field, held, placeholder_derive(field, state.draft), value_report);
-        return row_create(field, hint_create(field, FIELD_COPY[field].hint, state, handlers), control, lacking, field_measure(field, state.draft));
+        const measure: Measure | null = field_measure(field, state.draft);
+        const under: HTMLElement[] = measure === null ? [] : [count_create(measure)];
+        return row_create(field, guide_create(field, FIELD_COPY[field].hint, control, under, state, handlers), control, lacking);
     });
     const choices: HTMLElement[] = [targetRow_create(state, handlers)];
     if (state.draft.target === 'github') {
@@ -364,7 +381,8 @@ export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLEle
                     VISIBILITY_COPY[visibility].label,
                 ]),
                 state.draft.visibility,
-                hint_create('seen by', VISIBILITY_COPY[state.draft.visibility].hint, state, handlers),
+                (control: HTMLElement): HTMLElement =>
+                    guide_create('seen by', VISIBILITY_COPY[state.draft.visibility].hint, control, [], state, handlers),
                 (value: string): void => {
                     handlers.visibility_choose(value === 'private' ? 'private' : 'public');
                 },
@@ -376,7 +394,7 @@ export function form_create(state: ScreenState, handlers: SpecHandlers): HTMLEle
         attributes: { autocomplete: 'off' },
         children: [
             node_create('h2', { className: 'panel-title chrome', text: 'what to build' }),
-            node_create('div', { className: 'panel-lead', children: [hint_create('form', FORM_LEAD, state, handlers)] }),
+            node_create('div', { className: 'panel-lead', children: [guide_create('form', FORM_LEAD, null, [], state, handlers)] }),
             ...choices,
             ...rows,
         ],
@@ -434,13 +452,13 @@ function sentences_create(title: string, lines: readonly string[], tone: string)
 /**
  * Make the pane that holds the fuller explanation of one thing on the form.
  *
- * `hint_create` places it, under the hint whose pill opened it.
+ * `guide_create` places it, directly under the control whose corner opened it. It has no
+ * control of its own: the corner that opened it folds it away.
  *
  * @param state - The screen's state, which says what is being explained.
- * @param handlers - Where a press of close is reported.
  * @returns The pane, or nothing when no explanation is open.
  */
-function about_create(state: ScreenState, handlers: SpecHandlers): HTMLElement[] {
+function about_create(state: ScreenState): HTMLElement[] {
     if (state.explaining === null) {
         return [];
     }
@@ -450,15 +468,7 @@ function about_create(state: ScreenState, handlers: SpecHandlers): HTMLElement[]
             className: 'about',
             attributes: { role: 'note', 'aria-label': `about ${about.title}` },
             children: [
-                node_create('div', {
-                    className: 'about-head',
-                    children: [
-                        node_create('h3', { className: 'about-title chrome', text: `about ${about.title}` }),
-                        pill_create(MORE_WORDS.close, 'plain', (): void => {
-                            handlers.topic_open(null);
-                        }),
-                    ],
-                }),
+                node_create('h3', { className: 'about-title chrome', text: `about ${about.title}` }),
                 node_create('p', { className: 'about-text', text: about.more }),
             ],
         }),
