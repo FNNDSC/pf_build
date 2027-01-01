@@ -156,7 +156,7 @@
 
 /* FILLED CORNERS. A filled corner has something folded behind it. Top left
  * of the page: the page's own controls, which come out as a row. Lower left
- * of a hint: what the thing is about, which opens under it. Turned over,
+ * of a control: what the thing is about, which opens under it. Turned over,
  * they are out, and the same press folds them away. The filled corner is the
  * sign; the button around it is the target. */
 [data-theme='pharos'] :is(.stage-ear, .about-ear)::before {

@@ -631,17 +631,21 @@ button {
 /* A hint is one line, always shown, in full ink. The pill beside it opens
  * the fuller explanation in a pane directly under it, so the form stays short
  * and the long text appears where the reader is looking. */
-.field-hint {
+/* WHAT A THING IS ABOUT is folded behind a corner that sits on the thing
+ * itself, at its lower left, and opens directly under it. A skin draws the
+ * corner. */
+.field-on {
   position: relative;
+}
+
+.field-guide > .field-help {
   margin-top: 6px;
 }
 
-/* WHAT A THING IS ABOUT is folded behind a corner at the lower left of its
- * hint, and opens directly under it. A skin draws the corner. */
 .about-ear {
   position: absolute;
   left: -26px;
-  bottom: -4px;
+  bottom: -6px;
   width: 26px;
   height: 26px;
   padding: 0;
