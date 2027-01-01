@@ -81,6 +81,8 @@
   --pharos-tick-minor: #33618d;
   --pharos-on-out: #04152b;
   --pharos-ear: 18px;
+  /* Not yet in the definition: the corner on a form's field. */
+  --pharos-ear-small: 11px;
   --pharos-title: 32px;
   --pharos-ground: #000;
   /* A pill's shape, painted: two corners in the colour of what is behind it,
@@ -142,9 +144,72 @@
 [data-theme='pharos'] .stage {
   --pharos-ground: var(--pharos-front);
   margin-left: var(--stage-inset);
-  padding: 14px 18px 0;
+  padding: 20px 22px 0;
   border: 1px solid var(--pharos-edge);
   background: var(--pharos-front);
+}
+
+/* The page that has the keys is lit: its outline and its corners. */
+[data-theme='pharos'] .stage:focus-within {
+  border-color: var(--pharos-out);
+}
+
+/* FILLED CORNERS. A filled corner has something folded behind it. Top left
+ * of the page: the page's own controls, which come out as a row. Lower left
+ * of a hint: what the thing is about, which opens under it. Turned over,
+ * they are out, and the same press folds them away. The filled corner is the
+ * sign; the button around it is the target. */
+[data-theme='pharos'] :is(.stage-ear, .about-ear)::before {
+  content: '';
+  position: absolute;
+  background: var(--pharos-crease);
+  transition: background var(--fold-move);
+}
+
+[data-theme='pharos'] .stage-ear::before {
+  left: 0;
+  top: 0;
+  width: var(--pharos-ear);
+  height: var(--pharos-ear);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+[data-theme='pharos'] .stage-ear[aria-expanded='true']::before {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+[data-theme='pharos'] .about-ear::before {
+  left: 5px;
+  bottom: 6px;
+  width: var(--pharos-ear-small);
+  height: var(--pharos-ear-small);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+[data-theme='pharos'] .about-ear[aria-expanded='true']::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+[data-theme='pharos'] .stage:focus-within .stage-ear::before,
+[data-theme='pharos'] .field:focus-within .about-ear::before {
+  background: var(--pharos-out);
+}
+
+[data-theme='pharos'] :is(.stage-ear, .about-ear)[aria-expanded='true']::before {
+  background: var(--pharos-out);
+}
+
+[data-theme='pharos'] :is(.stage-ear, .about-ear):hover::before {
+  background: var(--pharos-near);
+}
+
+[data-theme='pharos'] :is(.stage-ear, .about-ear):focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--pharos-act);
+}
+
+[data-theme='pharos'] .stage-tools {
+  padding-left: 14px;
 }
 
 /* THE COLUMN. The block at the head carries the mark. Under it the sections
@@ -329,12 +394,6 @@
   background-image: var(--pharos-corner);
   color: var(--pharos-lit);
   font-weight: 500;
-}
-
-[data-theme='pharos'] .pill[data-role='more'] {
-  --pharos-cut: 5px;
-  background-color: var(--pharos-tint-4);
-  color: var(--pharos-ink);
 }
 
 [data-theme='pharos'] .pill[aria-pressed='false'] {

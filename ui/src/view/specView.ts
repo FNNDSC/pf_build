@@ -24,7 +24,6 @@ import {
     count_format,
     FIELD_COPY,
     FORM_LEAD,
-    MORE_WORDS,
     OWNER_HINT,
     PANEL_COPY,
     REQUIRED_FIELDS,
@@ -150,33 +149,42 @@ function textControl_create(
 }
 
 /**
- * Make the line under a control: its hint, and the pill that opens the rest.
+ * Make the line under a control: its hint, and the corner that opens the rest.
  *
  * The hint is always shown and is one line. The fuller explanation is long,
- * so it is not laid under every field; the pill opens it in a pane directly
- * under the hint, and is pressed while that pane is open. An explanation
- * stands next to what it explains: opened anywhere else, it can land off the
- * screen, and the reader has pressed a control and seen nothing happen.
+ * so it is not laid under every field; it is folded behind a corner at the
+ * hint's lower left, which a skin draws. A press opens it in a pane directly
+ * under the hint, and the same press folds it away. An explanation stands
+ * next to what it explains: opened anywhere else, it can land off the screen,
+ * and the reader has pressed a control and seen nothing happen.
  *
  * @param topic - What the line is about.
  * @param hint - The hint, from `copy.ts`.
  * @param state - The screen's state, which knows what is being explained.
- * @param handlers - Where a press of the pill is reported.
+ * @param handlers - Where a press of the corner is reported.
  * @returns The line, with the pane under it when this topic is the one open.
  */
 function hint_create(topic: Topic, hint: string, state: ScreenState, handlers: SpecHandlers): HTMLElement {
-    const pill: HTMLButtonElement = pill_create(MORE_WORDS.open, 'more', (): void => {
+    const out: boolean = state.explaining === topic;
+    const ear: HTMLButtonElement = node_create('button', {
+        className: 'about-ear',
+        attributes: {
+            type: 'button',
+            'aria-expanded': String(out),
+            'aria-label': `about ${topic}`,
+            title: `about ${topic}`,
+        },
+    });
+    ear.addEventListener('click', (): void => {
         handlers.topic_open(topic);
     });
-    pill.setAttribute('aria-pressed', String(state.explaining === topic));
-    pill.setAttribute('aria-label', `more about ${topic}`);
     const line: HTMLElement = node_create('div', {
         className: 'field-hint',
-        children: [node_create('p', { className: 'field-help', text: hint }), pill],
+        children: [ear, node_create('p', { className: 'field-help', text: hint })],
     });
     return node_create('div', {
         className: 'field-guide',
-        children: [line, ...(state.explaining === topic ? about_create(state, handlers) : [])],
+        children: [line, ...(out ? about_create(state) : [])],
     });
 }
 
@@ -434,13 +442,13 @@ function sentences_create(title: string, lines: readonly string[], tone: string)
 /**
  * Make the pane that holds the fuller explanation of one thing on the form.
  *
- * `hint_create` places it, under the hint whose pill opened it.
+ * `hint_create` places it, under the hint whose corner opened it. It has no
+ * control of its own: the corner that opened it folds it away.
  *
  * @param state - The screen's state, which says what is being explained.
- * @param handlers - Where a press of close is reported.
  * @returns The pane, or nothing when no explanation is open.
  */
-function about_create(state: ScreenState, handlers: SpecHandlers): HTMLElement[] {
+function about_create(state: ScreenState): HTMLElement[] {
     if (state.explaining === null) {
         return [];
     }
@@ -450,15 +458,7 @@ function about_create(state: ScreenState, handlers: SpecHandlers): HTMLElement[]
             className: 'about',
             attributes: { role: 'note', 'aria-label': `about ${about.title}` },
             children: [
-                node_create('div', {
-                    className: 'about-head',
-                    children: [
-                        node_create('h3', { className: 'about-title chrome', text: `about ${about.title}` }),
-                        pill_create(MORE_WORDS.close, 'plain', (): void => {
-                            handlers.topic_open(null);
-                        }),
-                    ],
-                }),
+                node_create('h3', { className: 'about-title chrome', text: `about ${about.title}` }),
                 node_create('p', { className: 'about-text', text: about.more }),
             ],
         }),

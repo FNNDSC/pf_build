@@ -205,8 +205,47 @@
   border-radius: 0 6px 6px 0;
 }
 
-/* A "more" pill is not one of two answers; unpressed, it is an ordinary pill. */
-[data-theme='lcars-sketch'] .pill[data-role='more'][aria-pressed='false'] {
+/* BAR ENDS. Where the other skin folds something behind a filled corner,
+ * this one ends a bar in a round cap: the round end is what presses. At the
+ * stage's top left the cap brings out the page's own controls. At the lower
+ * left of a hint it opens what the thing is about, and while that is open
+ * the cap carries a straight bar down the side of the text. */
+[data-theme='lcars-sketch'] :is(.stage-ear, .about-ear)::before {
+  content: '';
+  position: absolute;
+  border-radius: 999px 0 0 999px;
   background: var(--action);
-  color: var(--on-stone);
+}
+
+[data-theme='lcars-sketch'] .stage-ear {
+  left: 4px;
+  top: 30px;
+}
+
+[data-theme='lcars-sketch'] .stage-ear::before {
+  left: 4px;
+  top: 6px;
+  width: 22px;
+  height: 14px;
+}
+
+[data-theme='lcars-sketch'] .about-ear::before {
+  left: 2px;
+  bottom: 7px;
+  width: 16px;
+  height: 10px;
+}
+
+[data-theme='lcars-sketch'] :is(.stage-ear, .about-ear)[aria-expanded='true']::before {
+  background: var(--lit);
+}
+
+[data-theme='lcars-sketch'] :is(.stage-ear, .about-ear):hover::before {
+  filter: brightness(1.2);
+}
+
+[data-theme='lcars-sketch'] .about {
+  box-shadow: none;
+  border-left: 6px solid var(--lit);
+  margin-left: -6px;
 }
