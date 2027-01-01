@@ -148,6 +148,9 @@ function textControl_create(
     return input;
 }
 
+/** The id of the one open explanation, which the corner that opened it names. */
+const ABOUT_ID: string = 'about-pane';
+
 /**
  * Make a control with what explains it: the corner on it, and the hint under it.
  *
@@ -158,6 +161,10 @@ function textControl_create(
  * away. An explanation stands on what it explains: opened anywhere else, it
  * can land off the screen, and the reader has pressed a control and seen
  * nothing happen.
+ *
+ * The corner carries the three marks AEGIS asks of such a control (law
+ * `an-explanation-opens-beside-what-it-explains`): a label "About ...",
+ * `aria-expanded`, and `aria-controls` naming the text it opens.
  *
  * With no control, the hint is itself the thing explained, and carries the corner.
  *
@@ -180,7 +187,13 @@ function guide_create(
     const out: boolean = state.explaining === topic;
     const ear: HTMLButtonElement = node_create('button', {
         className: 'about-ear',
-        attributes: { type: 'button', 'aria-expanded': String(out), 'aria-label': `about ${topic}`, title: `about ${topic}` },
+        attributes: {
+            type: 'button',
+            'aria-expanded': String(out),
+            'aria-controls': ABOUT_ID,
+            'aria-label': `About ${topic}`,
+            title: `About ${topic}`,
+        },
     });
     ear.addEventListener('click', (): void => {
         handlers.topic_open(topic);
@@ -466,7 +479,7 @@ function about_create(state: ScreenState): HTMLElement[] {
     return [
         node_create('div', {
             className: 'about',
-            attributes: { role: 'note', 'aria-label': `about ${about.title}` },
+            attributes: { id: ABOUT_ID, role: 'note', 'aria-label': `about ${about.title}` },
             children: [
                 node_create('h3', { className: 'about-title chrome', text: `about ${about.title}` }),
                 node_create('p', { className: 'about-text', text: about.more }),
