@@ -93,7 +93,7 @@ export const TARGET_LABEL: string = 'where';
 /** The words for each place the project can go. The help shown is that of the place chosen. */
 export const TARGET_COPY: Readonly<Record<Target, FieldCopy>> = {
     github: {
-        label: 'github',
+        label: 'GitHub',
         hint: 'Creates a repository on GitHub as you, and puts a copy on this computer.',
         more:
             'The project is created as a new repository on GitHub, and a copy is put in a folder on this ' +

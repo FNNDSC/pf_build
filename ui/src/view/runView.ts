@@ -187,7 +187,7 @@ export function result_create(build: Build): HTMLElement {
     const children: HTMLElement[] = [];
     if (build.result !== null) {
         children.push(
-            node_create('h2', { className: 'panel-title chrome', text: `${build.spec.name} is built` }),
+            node_create('h2', { className: 'panel-title chrome', text: `built: ${build.spec.name}` }),
             ...receipt_draw(build.result),
         );
     } else {

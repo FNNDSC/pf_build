@@ -42,3 +42,20 @@ Three things followed from using it on a folding phone. The head had a fixed hei
 The gutter goes away as ARGUS's does, by AEGIS's law chrome-dismisses-from-its-own-edge: a press on the seat already current slides it off the left edge and hands its width to the stage, a strip on that edge or Esc brings it back, and going to a view restores it. A first version guessed the rule and had every seat dismiss it; the mise session gave the rule and its sources. Three gaps it named in ARGUS are closed here: no motion under reduced motion, the hidden seats leave the tab order, and the strip is a real button.
 
 The comparison skin was renamed `lcars-sketch`. It had been written from memory and was being taken for ARGUS's frame, which it is not. It gained the second band and the upward elbow of a double frame from a sketch the mise session wrote fresh for it, and it leaves out ARGUS's own signatures.
+
+== PHAROS is defined, and this page follows it, 2027-01-01
+
+On 2026-12-31 PHAROS was given a definition in the `mise` repository: `apps/argus/docs/pharos.adoc`, "a page with a back". It says what each kind of corner means, lists the tokens with what each is for, and has a section on what a second application takes from it and what it leaves. `pf_build` is that second application, and its skin was redrawn to the definition the next day. The tokens in `ui/src/skin/pharos.css` are copied from `apps/argus/src/lcars/pharos.css` at `mise` commit `a28025bc`, names and values unchanged.
+
+What changed on this page:
+
+* A pill is cut at two corners, top left and bottom right. It had one cut, lower right.
+* A label is a word with a capital first letter. Labels had been all lower case.
+* The stage is a page: one outline of one pixel on a ground that is nearly black. It had no outline and stood on plain black.
+* What is opened on the page, an explanation or the question before a build, is square with an outline of one pixel. Both had worn the cut, which now means only "this can be pressed".
+* The question before a build is no longer outlined in amber. Amber is the act that changes the world and nothing else, so it is on the pill that builds.
+* A heading closes on a plain line. The graduated rule under every heading measured nothing, and the definition draws a ruler only on an edge that measures. The line under the head stays a ruler, because it measures the build.
+* The sections down the left share the column's height evenly, as the definition has every column of pills do. The blocks of tint that filled the column below them are gone.
+* The star at the end of the track and the round station on each step are gone. Neither is in the definition, which has no round corner and no picture.
+
+What was left alone, as the definition says to: the folds and the filled corners, because this page has no controls that stay out of sight until asked for; and ARGUS's own frame.
